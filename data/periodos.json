@@ -50,6 +50,11 @@
     "has_detail": true
   },
   {
+    "periodo": "dez26",
+    "has_ranking": true,
+    "has_detail": true
+  },
+  {
     "periodo": "jun26",
     "has_ranking": true,
     "has_detail": true
