@@ -1983,6 +1983,8 @@
     <label for="sel-ref" title="contra QUEM o jogador e medido: os jogadores da mesma posicao no Brasileirao, ou os das 5 principais ligas da Europa. Muda a borda, o centro e a linha da media. A terceira visao (0 → benchmark) usa a regua do Brasileirao com o centro cravado no zero.">Referência</label>
     <select class="btn ref-sel" id="sel-ref" onchange="refSet(this.value)"
             title="contra QUEM o jogador e medido: os jogadores da mesma posicao no Brasileirao, ou os das 5 principais ligas da Europa. Muda a borda, o centro e a linha da media. A terceira visao (0 → benchmark) usa a regua do Brasileirao com o centro cravado no zero.">
+      <option value="serieb0">Série B 2026 · 0 → benchmark</option>
+      <option value="serieb">Série B 2026</option>
       <option value="bra">Brasileirão</option>
       <option value="bra0">Brasileirão · 0 → benchmark</option>
       <option value="top5">Top 5 Europa</option>
@@ -3183,6 +3185,7 @@ function _mediaDesc() {
   // de qual régua foi usada, então ela tem que seguir o combo.
   const ctx = (typeof RADAR_REF !== "undefined" && RADAR_REF === "top5")
     ? "Top 5 Europe (England, Spain, Italy, France, Germany)"
+    : (typeof RADAR_REF !== "undefined" && /^serieb/.test(RADAR_REF)) ? "Brazilian Série B 2026 · technical Wyscout, physical SkillCorner"
     : refSportsbase() ? _sbMediaTxt()
     : (LEGENDA.media || "");
   return "Average " + _posPlural() + ", " + ctx;
@@ -3629,7 +3632,7 @@ async function refresh() {
    espera esse sinal antes de imprimir). */
 function _iaPayload() {
   const posLabel = (POSICOES_CFG[POSICAO]?.label) || POSICAO;
-  const refLabel = { bra: "Brasileirão", bra0: "Brasileirão", top5: "Top 5 Europa", sb25: "Brasileirão 2025 (Sportsbase)", sb26: "Brasileirão 2026 (Sportsbase)" }[RADAR_REF] || RADAR_REF;
+  const refLabel = { bra: "Brasileirão", bra0: "Brasileirão", top5: "Top 5 Europa", sb25: "Brasileirão 2025 (Sportsbase)", sb26: "Brasileirão 2026 (Sportsbase)", serieb: "Série B 2026", serieb0: "Série B 2026" }[RADAR_REF] || RADAR_REF;
   const ind = (id, tipo) => {
     const d = DATA.byId[id] || {};
     const b = DATA.benchmarks[id] || {};
@@ -3961,7 +3964,7 @@ async function _iaBuscar(modo) {
 
 // Caixa editavel (so na tela). O texto e gravado ao sair do campo e e o que o PDF usa.
 function _iaRefLabel() {
-  return { bra: "Brasileirão", bra0: "Brasileirão", top5: "Top 5 Europa", sb25: "Brasileirão", sb26: "Brasileirão" }[RADAR_REF] || RADAR_REF;
+  return { bra: "Brasileirão", bra0: "Brasileirão", top5: "Top 5 Europa", sb25: "Brasileirão", sb26: "Brasileirão", serieb: "Série B", serieb0: "Série B" }[RADAR_REF] || RADAR_REF;
 }
 
 function _iaBoxEdit(campo, nome, texto, titulo, extraClass) {
@@ -4659,7 +4662,7 @@ function renderPdfTabelaCapa() {
   if (!el) return;
   const posLabel = (POSICOES_CFG[POSICAO]?.label) || POSICAO;
   const blocoLabel = { tecnico: " — Técnico", fisico: " — Físico" }[PDF_BLOCO] || "";
-  const refLabel = { bra: "Brasileirão", bra0: "Brasileirão · 0 → benchmark", top5: "Top 5 Europa", sb25: "Brasileirão 2025 (Sportsbase) · 0 → benchmark", sb26: "Brasileirão 2026 (Sportsbase) · 0 → benchmark" }[RADAR_REF] || RADAR_REF;
+  const refLabel = { bra: "Brasileirão", bra0: "Brasileirão · 0 → benchmark", top5: "Top 5 Europa", sb25: "Brasileirão 2025 (Sportsbase) · 0 → benchmark", serieb: "Série B 2026", serieb0: "Série B 2026 · 0 → benchmark", sb26: "Brasileirão 2026 (Sportsbase) · 0 → benchmark" }[RADAR_REF] || RADAR_REF;
   const d = new Date();
   const data = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
   const cores = [COLORS.p1, COLORS.p2, COLORS.p3];
@@ -5645,17 +5648,22 @@ let RADAR_PISO = (() => { try {
    Alemanha A num pool so. Vale para a BORDA (melhor), o CENTRO (pior) e a linha
    tracejada da MEDIA — os tres saem da mesma turma, senao o radar se contradiz.
    ?ref= na URL vence o localStorage (e como o :5053 empurra a escolha pro iframe). */
-const REF_MODES = ["bra", "bra0", "top5", "sb25", "sb26"];
+const REF_MODES = ["bra", "bra0", "top5", "sb25", "sb26", "serieb", "serieb0"];
 /* 29/08/26: o PADRAO passou a ser a visao "0 → benchmark". Quem ja tinha "bra"
    guardado do padrao ANTIGO sobe pro novo uma vez so — a marca radar_ref_v2 faz
    isso acontecer UMA vez, entao depois disso escolher "Brasileirão" na mao
    continua valendo (sem ela o portal desfaria a escolha do usuario todo dia). */
-const REF_DEFAULT = "bra0";
+const REF_DEFAULT = "serieb0";   // 05/12/26: Serie B 2026 virou a referencia padrao
 const REF_COORTE_PADRAO = "bra";   // coorte a pedir ao servidor quando a visao e desconhecida
 let RADAR_REF = (() => { try {
   const q = new URLSearchParams(location.search).get("ref");
   if (q && REF_MODES.includes(q)) return q;
   let s = localStorage.getItem("radar_ref");
+  // 05/12/26: todo mundo passa UMA vez para a Serie B (padrao novo); depois a escolha na mao vale
+  if (!localStorage.getItem("radar_ref_v3")) {
+    try { localStorage.setItem("radar_ref_v3", "1"); localStorage.setItem("radar_ref_v2", "1"); localStorage.setItem("radar_ref", REF_DEFAULT); } catch (e) {}
+    s = REF_DEFAULT;
+  }
   if (!localStorage.getItem("radar_ref_v2")) {
     try { localStorage.setItem("radar_ref_v2", "1"); } catch (e) {}
     if (s === "bra") {
@@ -5672,9 +5680,9 @@ let RADAR_REF = (() => { try {
    metade do que o melhor faz"), sem o espaco morto sumir com a diferenca. Por isso
    ela pede os benchmarks ao servidor como "bra" e TRAVA o combo "Escala" em zero —
    deixar o combo solto ali seria oferecer um centro que a visao ja decidiu. */
-const REF_COORTE = { bra: "bra", bra0: "bra", top5: "top5", sb25: "sb25", sb26: "sb26" };
+const REF_COORTE = { bra: "bra", bra0: "bra", top5: "top5", sb25: "sb25", sb26: "sb26", serieb: "serieb", serieb0: "serieb" };
 // Sportsbase (16/11/26): mesma leitura do 0 → benchmark
-const REF_PISO_FIXO = { bra0: "zero", sb25: "zero", sb26: "zero" };
+const REF_PISO_FIXO = { bra0: "zero", sb25: "zero", sb26: "zero", serieb0: "zero" };
 const SB_REF = { sb25: "Brazilian Série A 2025", sb26: "Brazilian Série A 2026" };
 function refSportsbase() { return typeof RADAR_REF !== "undefined" && !!SB_REF[RADAR_REF]; }
 // coorte que o servidor tem que medir (o /api/benchmarks so conhece bra e top5)
