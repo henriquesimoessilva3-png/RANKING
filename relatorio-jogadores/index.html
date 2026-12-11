@@ -418,7 +418,35 @@ function linkPdf(k, v){
   if (!MODO_PDF || !/\.link$/.test(k)) return esc(v);
   const u = String(v).trim(); if (!/^(https?:\/\/)?[^\s\/]+\.[^\s]{2,}/i.test(u)) return esc(v);
   const href = /^https?:\/\//i.test(u) ? u : 'https://' + u;
-  return `<a href="${esc(href)}" style="color:inherit;text-decoration:inherit">${esc(v)}</a>`;
+  return `<a class="lkpdf" href="${esc(href)}" style="color:inherit;text-decoration:inherit">${esc(v)}</a>`;
+}
+/* 11/12: o leitor de PDF ainda achava o endereço sozinho no texto (fonte BFRM vira Type3 no PDF) e, ao passar o mouse,
+   marcava só um pedaço. No PDF o texto do link vira imagem (mesma fonte, cor e sublinhado): sem texto para o leitor
+   adivinhar, sobra só o link de verdade, por cima do endereço inteiro. Quebra de linha (notícias) também é respeitada. */
+function linksViramImagem(){
+  if (!MODO_PDF) return;
+  document.querySelectorAll('a.lkpdf').forEach(a => {
+    const txt = a.textContent; if (!txt) return;
+    const cs = getComputedStyle(a), pai = getComputedStyle(a.parentElement);
+    const rects = [...(() => { const r = document.createRange(); r.selectNodeContents(a); return r.getClientRects(); })()];
+    if (!rects.length) return;
+    const fs = parseFloat(cs.fontSize), fonte = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const sub = /underline/.test(pai.textDecorationLine || pai.textDecoration || '') || /underline/.test(getComputedStyle(a.closest('[data-k]') || a).textDecorationLine || '');
+    const K = 3, med = document.createElement('canvas').getContext('2d'); med.font = fonte;
+    // reparte o texto nas linhas que o navegador já desenhou (largura de cada linha)
+    const linhas = []; let resto = txt;
+    rects.forEach((r, i) => { if (i === rects.length - 1) { linhas.push(resto); return; }
+      let n = 1; while (n < resto.length && med.measureText(resto.slice(0, n + 1)).width <= r.width + 0.5) n++; linhas.push(resto.slice(0, n)); resto = resto.slice(n); });
+    const lh = rects[0].height;
+    const imgs = linhas.filter(Boolean).map(l => {
+      const w = Math.ceil(med.measureText(l).width) + 1, c = document.createElement('canvas'); c.width = w * K; c.height = Math.ceil(lh * K);
+      const g = c.getContext('2d'); g.scale(K, K); g.font = fonte; g.fillStyle = cs.color; g.textBaseline = 'alphabetic';
+      const m = g.measureText(l), base = (lh + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; g.fillText(l, 0, base);
+      if (sub) { g.fillRect(0, base + Math.max(1, fs * 0.08), w - 1, Math.max(1, fs / 18)); }
+      return `<img src="${c.toDataURL()}" alt="" style="display:inline-block;width:${w}px;height:${lh}px;vertical-align:top">`;
+    });
+    a.innerHTML = imgs.join('<br>'); a.style.display = 'inline-block'; a.style.lineHeight = lh + 'px';
+  });
 }
 function T(k, css, cls=''){ return `<div class="abs ${cls}" style="${css}" data-k="${k}" contenteditable="${!MODO_PDF}" spellcheck="false">${linkPdf(k, pega(R,k) ?? '')}</div>`; }
 function TI(k, tag='span', css=''){ return `<${tag} style="${css}" data-k="${k}" contenteditable="${!MODO_PDF}" spellcheck="false">${linkPdf(k, pega(R,k) ?? '')}</${tag}>`; }
@@ -2031,6 +2059,7 @@ async function abrir(slug){
   if (!slug && !MODO_PDF) await listar();   // a lista volta com a data de quem acabou de ser mexido
   desenhar(); window.scrollTo(0, 0);
   await document.fonts.ready;
+  linksViramImagem();
   await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
   marcarSobra();
   window.__pronto = true;
