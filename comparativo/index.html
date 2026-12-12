@@ -3247,7 +3247,11 @@ function buildLegendFooter(players, opts) {
   el.style.cssText = "font-size:10px;color:#475569;margin-top:8px;padding-top:8px;border-top:1px solid #e5e7eb;line-height:1.7";
   let html = "";
   if (opts.avgColor) {
-    html += `<div>` + chip(opts.avgColor, `<b>${_mediaLabel()}</b> = Average ${_escLeg(_posPlural())}, ` + (refSportsbase() ? `<span>${_escLeg(_sbMediaTxt())}</span>` : ed('data-leg="media"', LEGENDA.media))) + `</div>`;
+    // 05/12/26: na Serie B e no Top 5 o contexto vem da regua ativa (antes mostrava o texto salvo
+    // "Brazilian Série A 2026" mesmo com a Serie B escolhida — o Pedro leu como se fosse a Serie A)
+    const _ctxFixo = (typeof RADAR_REF !== "undefined" && (RADAR_REF === "top5" || /^serieb/.test(RADAR_REF) || refSportsbase()))
+      ? _mediaDesc().replace(/^Average [^,]*, /, "") : null;
+    html += `<div>` + chip(opts.avgColor, `<b>${_mediaLabel()}</b> = Average ${_escLeg(_posPlural())}, ` + (_ctxFixo != null ? `<span>${_escLeg(_ctxFixo)}</span>` : ed('data-leg="media"', LEGENDA.media))) + `</div>`;
   }
   (players || []).forEach(p => {
     const meta = (DATA.jogadores[p.name] && DATA.jogadores[p.name]._meta) || {};
