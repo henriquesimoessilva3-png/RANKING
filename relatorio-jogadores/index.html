@@ -415,7 +415,7 @@ const urlArq = c => c ? (/^(https?:|data:)/.test(c) ? c : c.startsWith('fs:') ? 
 /* 11/12 (Pedro): no PDF o link de vídeo/notícia era só texto e o leitor de PDF achava o endereço sozinho, cortado no meio
    (ia para "https://dai.ly/k1t"). Agora, no modo PDF, campo *.link vira <a href> de verdade: o link pega o endereço inteiro. */
 function linkPdf(k, v){
-  if (!MODO_PDF || !/\.link$/.test(k)) return esc(v);
+  if (!MODO_PDF || !/[._]link$/.test(k)) return esc(v);   // 21/12 (Pedro): entrevista_link também
   const u = String(v).trim(); if (!/^(https?:\/\/)?[^\s\/]+\.[^\s]{2,}/i.test(u)) return esc(v);
   const href = /^https?:\/\//i.test(u) ? u : 'https://' + u;
   return `<a class="lkpdf" href="${esc(href)}" style="color:inherit;text-decoration:inherit">${esc(v)}</a>`;
@@ -775,7 +775,7 @@ function F9info(){
     : (MODO_PDF ? '' : `<div class="botoes-img" style="left:290px;top:1018px"><button class="ed" data-insta="1">+ Quadro do Instagram</button></div>`);
   // a linha do YouTube vem logo abaixo do texto (acompanha o tamanho dele)
   const yt = MODO_PDF && !link ? '' : `<div style="display:flex;align-items:baseline;gap:16px;margin-top:18px"><div style="font:700 24px BFRMCond;white-space:nowrap">ENTREVISTA (YOUTUBE)</div>
-    <div class="${MODO_PDF ? '' : 'link-vazio'}" style="flex:1;min-width:0;min-height:24px;font:300 21px BFRM;color:#535353;text-decoration:underline;white-space:nowrap;overflow:hidden" data-k="entrevista_link" contenteditable="${!MODO_PDF}" spellcheck="false">${esc(link)}</div></div>`;
+    <div class="${MODO_PDF ? '' : 'link-vazio'}" style="flex:1;min-width:0;min-height:24px;font:300 21px BFRM;color:#535353;text-decoration:underline;${MODO_PDF ? 'white-space:normal;word-break:break-all' : 'white-space:nowrap;overflow:hidden'}" data-k="entrevista_link" contenteditable="${!MODO_PDF}" spellcheck="false">${linkPdf('entrevista_link', link)}</div></div>`;   // 21/12 (Pedro): no PDF o link da entrevista saía cortado; agora quebra linha e é link de verdade
   return insta + `<div class="abs" style="left:${x}px;top:604px;width:${w}px">
     <div data-k="info_relevantes" contenteditable="${!MODO_PDF}" spellcheck="false" style="font:400 23px/25px BFRM;color:#53585f;white-space:pre-line">${esc(R.info_relevantes ?? '')}</div>${yt}</div>`;
 }
