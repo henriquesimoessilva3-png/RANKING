@@ -395,6 +395,7 @@
   .al-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0 8px; font-size:11px; color:var(--bota-muted); }
   .al-tools input, .al-tools select { background:var(--bota-bg); border:1px solid var(--bota-border); color:var(--bota-white); padding:5px 8px; font-size:12px; font-family:var(--font-mono); border-radius:2px; outline:none; }
   .al-tools input { width:230px; }
+  .al-tools .al-idade input { width:62px; }   /* 18/12/2026: filtro de idade */
   .al-tools select { max-width:280px; }
   .al-tools input:focus, .al-tools select:focus { border-color:var(--bota-gold); }
   .al-kpis { display:flex; gap:16px; flex-wrap:wrap; font-size:11px; color:var(--bota-muted); margin:2px 0 10px; }
@@ -688,13 +689,16 @@
   .dest-row .dest-name.bota { color: var(--bota-gold); }
   .dest-row .dest-ovr {
     font-family: var(--font-head); font-weight: 700; font-size: 11px;
-    min-width: 32px; text-align: right;
+    flex: 0 0 34px; width: 34px; text-align: right;
   }
+  /* 18/12/2026: colunas com largura FIXA (antes só min-width): o selo de idade e o selo CP/FL do contrato
+     empurravam as colunas e o ID/PE/contrato saíam desalinhados entre as linhas */
   .dest-row .dest-meta {
-    font-size: 9px; color: var(--bota-muted); min-width: 20px; text-align: center;
+    font-size: 9px; color: var(--bota-muted); flex: 0 0 26px; width: 26px; text-align: center;
   }
-  .dest-row .dest-foot { font-size: 9px; color: var(--bota-muted); min-width: 12px; text-align: center; }
-  .dest-row .dest-contract { font-size: 8px; color: var(--bota-muted); min-width: 44px; text-align: right; }
+  .dest-row .dest-foot { font-size: 9px; color: var(--bota-muted); flex: 0 0 14px; width: 14px; text-align: center; }
+  .dest-row .dest-contract { font-size: 8px; color: var(--bota-muted); flex: 0 0 76px; width: 76px; text-align: right; white-space: nowrap; overflow: hidden; }
+  .dest-row .dest-meta > * { max-width: 100%; }
   .dest-sl-btn.active { background: currentColor !important; color: var(--bota-dark) !important; }
 
   /* Abas Destaques/Listas/Indicadores */
@@ -2525,7 +2529,7 @@ a.nome-ficha:hover{text-decoration:underline;text-decoration-color:#f5c518}
         <input type="text" id="flAtuClubes" placeholder="so estes clubes (vazio = todos)" title="Nomes como estao na planilha de clubes, separados por virgula. Ex: Botafogo,Remo" style="font-size:10px;padding:5px 8px;width:190px">
         <button class="btn btn-primary" id="btnFlAtualizar" onclick="flAtualizar()" style="background:#a56bff;border-color:#a56bff;font-size:10px">Atualizar Footlink</button>
       </div>
-      <div class="section-desc">Elencos extraidos de web.footlink.app — contratos, empréstimos e nome completo para os clubes da Serie A+B brasileira. Jogadores em <span style="color:#a56bff;font-weight:700">roxo</span> no ranking tem contrato atualizado via Footlink. <strong>Atualizar</strong> abre uma janela do Chromium e percorre a pagina de elenco de cada clube (abas Profissional e Emprestados), ~15 s por clube. Se o Footlink pedir login, entre naquela janela: a extracao segue sozinha.</div>
+      <div class="section-desc">Elencos extraidos de web.footlink.app — contratos, empréstimos e nome completo para os clubes da Serie A+B brasileira. Jogadores em <span style="color:#a56bff;font-weight:700">roxo</span> no ranking tem contrato atualizado via Footlink. <strong>Atualizar</strong> lê pela extensão <b>BFR Footlink</b> no seu Chrome já logado: percorre o elenco de cada clube (abas Profissional e Emprestados) numa aba em segundo plano, que fecha no fim. Se o Footlink pedir login, entre nele neste Chrome e clique de novo.</div>
 
       <!-- Progresso da atualizacao (so aparece enquanto roda / ao terminar) -->
       <div id="flProg" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid #a56bff;background:rgba(165,107,255,.07)">
@@ -2695,6 +2699,8 @@ a.nome-ficha:hover{text-decoration:underline;text-decoration-color:#f5c518}
       <div class="al-tools">
         <input id="alertQ" type="text" placeholder="Filtrar por nome ou clube..." autocomplete="off" oninput="alertSetQ(this.value)">
         <select id="alertLeagueSel" onchange="alertSetLeague(this.value)"><option value="">Todas as ligas</option></select>
+        <select id="alertNacSel" onchange="alertSetNac(this.value)" title="Nacionalidade (país de nascimento ou de passaporte)"><option value="">Todas as nacionalidades</option></select>
+        <span class="al-idade" title="Idade do jogador (anos)">Idade <input id="alertIdMin" type="number" min="14" max="45" placeholder="de" oninput="alertSetIdade()"> a <input id="alertIdMax" type="number" min="14" max="45" placeholder="até" oninput="alertSetIdade()"></span>
         <span id="alertBaseWrap" style="display:none">comparar com <select id="alertBaseSel" onchange="alertSetBase(this.value)"></select></span>
         <div class="alert-region-tabs" id="alertGroupTabs">
           <button data-v="liga" onclick="alertSetGroup('liga')">Por liga</button>
@@ -9301,6 +9307,7 @@ function destGetPlayers(league, pos, bandIdx) {
     return _allData
       .filter(r => r.position_group_pt === pos && isBrazilian(r)
         && !ligasUsadas.has(r.league)
+        && !/^Brasil\b/.test(r.league || '')   /* 18/12/2026: Brasil A, B e C nunca contam como "no exterior" */
         && (r['Minutes played'] || 0) >= minMin && temMetrica(r))
       .sort(porMetrica);
   }
@@ -9543,7 +9550,9 @@ function renderDestaques() {
           html += `<span class="dest-ovr">${(r[metric.key]||0).toFixed(1)}</span>`;
           html += `<span class="dest-meta">${ageDisplay(r.Age)}</span>`;
           html += `<span class="dest-foot">${destFormatFoot(r.Foot)}</span>`;
-          html += `<span class="dest-contract">${fmtContract(r)}</span>`;
+          /* 18/12/2026: fim de contrato em destaque, mesmas faixas da tabela (verde até jan/27, amarelo fev a ago/27) */
+          const ctBg = contractCellBg(r);
+          html += `<span class="dest-contract"${ctBg ? ` style="border-radius:3px;padding:0 3px;font-weight:700;color:var(--bota-white)${ctBg}" title="Fim de contrato próximo (verde: até jan/27 · amarelo: fev a ago/27)"` : ''}>${fmtContract(r)}</span>`;
           html += `</div>`;
         });
       }
@@ -10242,6 +10251,9 @@ let _alertView = 'cards';      // 'cards' | 'tabela'
 let _alertLeague = '';
 let _alertQ = '';
 let _alertQTimer = null;
+/* 18/12/2026 (Henrique): filtros gerais de idade e nacionalidade no Modo Alerta */
+let _alertNac = '';
+let _alertIdMin = null, _alertIdMax = null;
 let _alertBase = '';
 let _alertDataPeriodo = '';
 let _alertDataSrc = null;
@@ -10588,6 +10600,9 @@ function alertFiltrarItens(items, semLiga) {
     if (_alertPos && r.position_group_pt !== _alertPos) return false;
     if (!semLiga && _alertLeague && (r.league || '-') !== _alertLeague) return false;
     if (_alertQ && !alertNorm((r.Player || '') + ' ' + alertTeam(r)).includes(_alertQ)) return false;
+    if (_alertNac && !alertNacs(r).includes(_alertNac)) return false;
+    if (_alertIdMin != null && !(Number(r.Age) >= _alertIdMin)) return false;
+    if (_alertIdMax != null && !(Number(r.Age) <= _alertIdMax)) return false;
     return true;
   });
 }
@@ -10597,6 +10612,15 @@ function alertSetGroup(v) { _alertGroup = v; renderAlerta(); }
 function alertSetView(v) { _alertView = v; renderAlerta(); }
 function alertSetLeague(v) { _alertLeague = v || ''; renderAlerta(); }
 function alertSetBase(v) { _alertBase = v || ''; renderAlerta(); }
+function alertNacs(r) {
+  return [...new Set([r['Birth country'], ...String(r['Passport country'] || '').split(',')].map(x => String(x || '').trim()).filter(Boolean))];
+}
+function alertSetNac(v) { _alertNac = v || ''; renderAlerta(); }
+function alertSetIdade() {
+  const a = document.getElementById('alertIdMin'), b = document.getElementById('alertIdMax');
+  _alertIdMin = a && a.value !== '' ? Number(a.value) : null; _alertIdMax = b && b.value !== '' ? Number(b.value) : null;
+  clearTimeout(_alertQTimer); _alertQTimer = setTimeout(renderAlerta, 200);
+}
 function alertSetQ(v) { _alertQ = alertNorm(v); clearTimeout(_alertQTimer); _alertQTimer = setTimeout(renderAlerta, 160); }
 
 function alertPeriodos() {
@@ -10642,7 +10666,18 @@ function alertSyncTools() {
   const d = document.getElementById('alertDesc'); if (d) d.textContent = ALERT_DESC[_alertLens] || '';
 }
 
+function alertPreencherNacs(items) {
+  const sel = document.getElementById('alertNacSel'); if (!sel) return;
+  const cnt = {};
+  (items || []).forEach(a => alertNacs(a.player).forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }));
+  const ns = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+  if (_alertNac && !cnt[_alertNac]) ns.unshift(_alertNac);
+  sel.innerHTML = `<option value="">Todas as nacionalidades (${ns.length})</option>` +
+    ns.map(n => `<option value="${alertEsc(n)}"${n === _alertNac ? ' selected' : ''}>${alertEsc(n)} (${cnt[n] || 0})</option>`).join('');
+}
+
 function alertPreencherLigas(items) {
+  alertPreencherNacs(items);
   const sel = document.getElementById('alertLeagueSel'); if (!sel) return;
   const base = alertFiltrarItens(items, true);
   const cnt = {};
@@ -13515,7 +13550,135 @@ function _flProgLinha(txt, cls) {
 // Footlink pede login e, no fim, lista os clubes que voltaram VAZIOS com um botao pra
 // re-rodar so eles — e o fluxo normal: a base une as extracoes POR CLUBE, entao re-rodar
 // 2 clubes troca a foto so desses 2 e nao mexe nos outros.
+// 18/12/2026: o botao da aba Footlink passou a ler pela EXTENSAO "BFR Footlink — Contratos" (Chrome ja logado,
+// sem abrir o Chromium). O caminho antigo continua em flAtualizarChromium (reserva).
 function flAtualizar() { alert("Extracao disponivel apenas no portal local."); }
+
+async function flAtualizarChromium(clubesArg) {
+  const box = document.getElementById('flProg');
+  const btn = document.getElementById('btnFlAtualizar');
+  const inp = document.getElementById('flAtuClubes');
+  const spin = document.getElementById('flProgSpin');
+  const tit = document.getElementById('flProgTitulo');
+  const det = document.getElementById('flProgDetalhe');
+  const bar = document.getElementById('flProgBar');
+  const log = document.getElementById('flProgLog');
+  const vaz = document.getElementById('flProgVazios');
+  const fechar = document.getElementById('flProgFechar');
+  const clubes = (typeof clubesArg === 'string' ? clubesArg : ((inp && inp.value) || '')).trim();
+  const esc = s => String(s == null ? '' : s).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+
+  box.style.display = 'block';
+  log.innerHTML = ''; log.style.display = 'none';
+  const lk0 = document.getElementById('flProgVerLog'); if (lk0) lk0.textContent = 'ver log';
+  vaz.style.display = 'none'; vaz.innerHTML = '';
+  spin.style.display = 'inline-block';
+  fechar.style.display = 'none';
+  tit.style.color = '#a56bff';
+  tit.textContent = 'Atualizando...';
+  det.textContent = 'abrindo o Chromium (uma janela vai aparecer)';
+  bar.style.width = '2%';
+  bar.style.background = '#a56bff';
+  if (btn) btn.disabled = true;
+
+  let total = 0, atual = 0, clubeAtual = '', jogClube = 0, lidos = 0, okN = 0, ultimoErro = '';
+  const vazios = [];
+  const fecharClube = () => { if (clubeAtual && jogClube === 0 && !vazios.includes(clubeAtual)) vazios.push(clubeAtual); clubeAtual = ''; };
+  const falhar = (titulo, texto) => {
+    spin.style.display = 'none'; tit.style.color = 'var(--bota-err)';
+    tit.textContent = titulo; det.textContent = texto;
+    fechar.style.display = 'inline'; if (btn) btn.disabled = false;
+  };
+
+  try {
+    const res = await fetch('/api/extrair_footlink', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ clubes })
+    }).then(r => r.json());
+    if (res.erro) { falhar('Nao consegui iniciar', res.erro); return; }
+
+    let done = false, errCount = 0;
+    const es = new EventSource(`/api/job/${res.job_id}/stream`);
+    es.onmessage = e => {
+      errCount = 0;
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'ping') return;
+      const txt = msg.text || '';
+
+      if (txt) {
+        const ruim = txt.includes('ERRO') || txt.includes('ABORTANDO') || txt.includes('ATENCAO');
+        _flProgLinha(txt, ruim ? 'err' : (txt.includes('OK:') ? 'ok' : ''));
+        if (ruim) ultimoErro = txt.trim();
+
+        let m = txt.match(/(\d+) clubes para extrair/);
+        if (m) { total = parseInt(m[1]); det.textContent = `${total} clubes a percorrer · abrindo o Footlink`; }
+
+        if (txt.includes('Faca login manualmente') || txt.includes('sessao expirou')) {
+          tit.style.color = 'var(--bota-warn)';
+          tit.textContent = 'Esperando login';
+          det.textContent = 'entre no Footlink na janela do Chromium que abriu — a extracao continua sozinha depois (espera ate 10 min)';
+        }
+        if (txt.includes('Login detectado') || txt.includes('Sessao Footlink ativa')) {
+          tit.style.color = '#a56bff'; tit.textContent = 'Atualizando...';
+        }
+
+        m = txt.match(/\[(\d+)\/(\d+)\]\s+(.+?)\s+—\s/);
+        if (m) {
+          fecharClube();
+          atual = parseInt(m[1]); total = parseInt(m[2]); clubeAtual = m[3]; jogClube = 0;
+          tit.style.color = '#a56bff'; tit.textContent = 'Atualizando...';
+          det.textContent = `clube ${atual} de ${total} · ${clubeAtual} · ${lidos} jogadores lidos`;
+          bar.style.width = Math.max(2, Math.min(99, Math.round((atual - 1) / total * 100))) + '%';
+        }
+
+        m = txt.match(/(Profissional|Emprestados):\s*(\d+)\s*jogadores/);
+        if (m && clubeAtual) {
+          const n = parseInt(m[2]); jogClube += n; lidos += n;
+          det.textContent = `clube ${atual} de ${total} · ${clubeAtual} · ${lidos} jogadores lidos`;
+        }
+
+        m = txt.match(/OK:.*?\((\d+)\s*jogadores/);
+        if (m) { okN = parseInt(m[1]); fecharClube(); }
+      }
+
+      if (msg.type === 'done') {
+        done = true; es.close();
+        spin.style.display = 'none';
+        fechar.style.display = 'inline';
+        if (btn) btn.disabled = false;
+        bar.style.width = '100%';
+        if (msg.rc === 0 && okN > 0) {
+          tit.style.color = 'var(--bota-ok)';
+          tit.textContent = 'Atualizado';
+          det.textContent = `${okN} jogadores de ${total} clubes · lista e ranking recarregados`;
+          footlinkReload();
+          if (typeof loadData === 'function') setTimeout(() => loadData(), 500);
+          if (vazios.length) {
+            vaz.style.display = 'block';
+            vaz.innerHTML = `<span style="color:var(--bota-warn);font-weight:700">${vazios.length} clube(s) voltaram vazios:</span> ${vazios.map(esc).join(', ')}. `
+              + `A lista segue com a extracao anterior deles. `
+              + `<button class="btn btn-ghost" style="font-size:10px;padding:3px 8px" data-clubes="${esc(vazios.join(','))}" onclick="flAtualizar(this.dataset.clubes)">Tentar de novo so estes</button>`;
+          }
+        } else {
+          bar.style.background = 'var(--bota-err)';
+          falhar('Falhou — nada foi gravado', ultimoErro || 'a extracao terminou sem trazer jogadores (login nao feito ou o site mudou)');
+          log.style.display = 'block';
+          const lk = document.getElementById('flProgVerLog');
+          if (lk) lk.textContent = 'esconder log';
+        }
+      }
+    };
+    es.onerror = () => {
+      if (done) { es.close(); return; }
+      if (++errCount > 60) {
+        es.close();
+        falhar('Perdi o acompanhamento', 'a extracao pode ter continuado — clique em Recarregar daqui a pouco');
+      }
+    };
+  } catch(e) {
+    falhar('Erro', String(e));
+  }
+}
 
 // =========================================================================
 // Aba GARIMPO — modelo proprio de valor futuro (joias/oportunidades BR-SA)
@@ -13534,11 +13697,12 @@ const _GARM_EIXOS = [
   {k:'L', c:'#a56bff', nome:'Liquidez liga'},
 ];
 const _GARM_FLAGNOMES = {
-  sem_preco:       {t:'sem valor', c:'#6b7280', d:'Wyscout nao precificou este jogador'},
-  tem_fisico:      {t:'fisico',    c:'#38bdf8', d:'tem dados fisicos SkillCorner'},
-  sem_nato:        {t:'s/ NATO',   c:'#6b7280', d:'sem KPIs NATO no detalhe (eixo E usa o desempenho)'},
-  contrato_curto:  {t:'contrato',  c:'#e05a5a', d:'contrato acaba em ate ~18 meses'},
-  amostra_pequena: {t:'amostra',   c:'#9a7b3f', d:'menos de 1000 minutos jogados'},
+  sem_preco:       {t:'sem valor', c:'#4b5563', d:'Wyscout nao precificou este jogador'},
+  tem_fisico:      {t:'fisico',    c:'#0369a1', d:'tem dados fisicos SkillCorner'},
+  sem_nato:        {t:'s/ NATO',   c:'#4b5563', d:'sem KPIs NATO no detalhe (eixo E usa o desempenho)'},
+  contrato_curto:  {t:'contrato',  c:'#c8102e', d:'contrato acaba em ate ~18 meses'},
+  amostra_pequena: {t:'amostra',   c:'#a16207', d:'menos de 1000 minutos jogados'},
+  transferido:     {t:'transferido', c:'#6d28d9', d:'trocou de clube: os numeros sao do clube anterior'},
 };
 
 async function garimpoInit() {
@@ -13577,8 +13741,8 @@ function garimpoSetLista(l) {
   _garmShow = 60;
   const on  = document.getElementById('garmTab'+(l==='joia'?'Joia':'Oport'));
   const off = document.getElementById('garmTab'+(l==='joia'?'Oport':'Joia'));
-  on.style.background='var(--bota-gold)'; on.style.color='#0a0a0a';
-  off.style.background='transparent';     off.style.color='var(--bota-white)';
+  on.style.background='#1d4ed8'; on.style.color='#fff';
+  off.style.background='transparent';     off.style.color='inherit';
   garimpoRender();
 }
 
@@ -13606,10 +13770,12 @@ function _garmBars(j) {
 
 function _garmScorePill(s) {
   const v = s||0;
-  let bg='#262626', col='#999';
-  if (v>=80)      { bg='var(--bota-gold)'; col='#0a0a0a'; }
-  else if (v>=72) { bg='#7a6312'; col='#fff'; }
-  else if (v>=64) { bg='#4a3d10'; col='#f5c518'; }
+  // 18/12/2026: cores fortes com texto branco (o cinza-azulado no fundo preto nao se lia)
+  let bg='#475569', col='#fff';
+  if (v>=80)      { bg='#1e3a8a'; }
+  else if (v>=72) { bg='#1d4ed8'; }
+  else if (v>=64) { bg='#2563eb'; }
+  else if (v>=55) { bg='#3b6fd8'; }
   return `<span style="display:inline-block;min-width:42px;padding:3px 8px;border-radius:4px;background:${bg};color:${col};font-weight:800;font-size:13px">${v.toFixed(1)}</span>`;
 }
 
@@ -13662,16 +13828,16 @@ function garimpoRender() {
     const score = _garmScore(j);
     const flags = (j.flags||[]).map(f => {
       const fn = _GARM_FLAGNOMES[f] || {t:f,c:'#6b7280',d:f};
-      return `<span title="${fn.d}" style="display:inline-block;background:${fn.c}22;color:${fn.c};border:1px solid ${fn.c}55;padding:1px 5px;border-radius:3px;font-size:9px;margin:1px 2px 1px 0">${fn.t}</span>`;
+      return `<span title="${fn.d}" style="display:inline-block;background:${fn.c};color:#fff;border:1px solid ${fn.c};padding:1px 6px;border-radius:3px;font-size:9.5px;font-weight:700;margin:1px 2px 1px 0">${fn.t}</span>`;
     }).join('');
     const nato = (j.nato_destaques||[]).slice(0,3).map(nd =>
       `<span style="color:var(--bota-muted);font-size:9px" title="quao perto do teto da liga·posicao">${esc(nd[0])} ${Math.round(nd[1]*100)}%</span>`
     ).join(' · ');
     return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
       <td style="padding:5px 8px;text-align:center;color:var(--bota-muted);font-weight:700">${i+1}</td>
-      <td style="padding:5px 8px;font-weight:700">${esc(j.Player)}</td>
-      <td style="padding:5px 8px">${esc(j.Team)}</td>
-      <td style="padding:5px 8px;color:var(--bota-muted)">${esc(j.league)}</td>
+      <td style="padding:5px 8px;font-weight:700"><a href="#" class="nome-ficha" title="Abrir a ficha do jogador" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(29,78,216,.35);text-underline-offset:3px" onclick="event.preventDefault();abrirFicha(decodeURIComponent('${encodeURIComponent(j.primary_key).replace(/'/g,'%27')}'))">${esc(j.Player)}</a></td>
+      <td style="padding:5px 8px">${esc(j.Team)}${j.time_dados ? `<div style="font-size:9.5px;color:var(--bota-muted)" title="Os números são do período no clube anterior">ex-${esc(j.time_dados)} · dados de lá</div>` : ''}</td>
+      <td style="padding:5px 8px;color:var(--bota-muted)">${esc(j.liga_atual || j.league)}${j.time_dados ? `<div style="font-size:9.5px">dados: ${esc(j.league)}</div>` : ''}</td>
       <td style="padding:5px 8px;text-align:center">${j.Age!=null?Math.round(j.Age):'—'}</td>
       <td style="padding:5px 8px;color:var(--bota-muted);font-size:10px">${esc(j.pos_pt)}</td>
       <td style="padding:5px 8px;text-align:right;font-weight:600">${fmtVal(j.market_value)}</td>
