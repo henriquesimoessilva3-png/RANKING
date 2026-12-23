@@ -13089,7 +13089,8 @@ async function loadFiltLigas() {
     }
     container.innerHTML = r.arquivos.map(a =>
       `<label style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--bota-muted);cursor:pointer;min-width:120px;padding:2px 4px;border:1px solid var(--bota-border);border-radius:2px">
-        <input type="checkbox" class="filt-cb" value="${a.liga.replace(/"/g,'&quot;')}" checked onchange="updateFiltCount()"> ${a.liga}
+        <input type="checkbox" class="filt-cb" value="${a.liga.replace(/"/g,'&quot;')}" checked onchange="updateFiltCount()"> <span style="flex:1">${a.liga}</span>
+        <input type="number" class="filt-min-liga" data-liga="${a.liga.replace(/"/g,'&quot;')}" min="0" step="50" placeholder="min" title="Corte proprio desta liga, em minutos (vazio = usa o corte geral)" style="width:58px;font-size:10px;padding:1px 3px" onclick="event.stopPropagation()" oninput="this.style.background='';delete this.dataset.auto">
       </label>`
     ).join('');
     updateFiltCount();
@@ -13105,6 +13106,9 @@ function updateFiltCount() {
   if (el) el.textContent = `(${checked} selecionadas)`;
 }
 
+function limparCortesLiga() {
+  document.querySelectorAll('.filt-min-liga').forEach(i => { i.value = ''; i.style.background = ''; delete i.dataset.auto; });
+}
 function toggleAllFiltLigas(state) {
   document.querySelectorAll('.filt-cb').forEach(cb => cb.checked = state);
   updateFiltCount();
@@ -13112,9 +13116,23 @@ function toggleAllFiltLigas(state) {
 
 function _filtPctSelecionado() {
   const r = document.querySelector('input[name="filtPct"]:checked');
-  return r ? parseFloat(r.value) : 30;
+  return r && r.value !== 'min' ? parseFloat(r.value) : 30;
 }
+/* 23/12/2026: corte fixo em minutos (ex.: 900), alem do % */
+function _filtMinSelecionado() {
+  const r = document.querySelector('input[name="filtPct"]:checked');
+  if (!r || r.value !== 'min') return null;
+  const v = parseFloat(document.getElementById('filtMin').value);
+  return v > 0 ? v : null;
+}
+function _filtRotulo() { const m = _filtMinSelecionado(); return m ? m + ' min' : _filtPctSelecionado() + '%'; }
 
+/* 23/12/2026: corte proprio por liga, em minutos */
+function _filtMinPorLiga() {
+  const o = {};
+  document.querySelectorAll('.filt-min-liga').forEach(i => { const v = parseFloat(i.value); if (v > 0) o[i.dataset.liga] = v; });
+  return o;
+}
 function _filtLigasSelecionadas() {
   return Array.from(document.querySelectorAll('.filt-cb:checked')).map(cb => cb.value);
 }
@@ -13145,7 +13163,7 @@ async function previewFiltro() {
   wrap.classList.add('visible');
   body.innerHTML = '';
   spinner.style.display = 'inline-block';
-  _filtLogLine(body, `===== PRE-VISUALIZACAO (${pct}%) =====`);
+  _filtLogLine(body, `===== PRE-VISUALIZACAO (${_filtRotulo()}) =====`);
   _filtLogLine(body, `Periodo: ${periodo} | Ligas: ${ligas.length}`);
   _filtLogLine(body, '');
 
@@ -13153,7 +13171,7 @@ async function previewFiltro() {
     const r = await fetch('/api/preview_filtro', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ periodo, ligas, percentual: pct })
+      body: JSON.stringify({ periodo, ligas, percentual: pct, minutos: _filtMinSelecionado(), minutos_liga: _filtMinPorLiga() })
     }).then(r => r.json());
 
     if (r.erro) {
@@ -13165,13 +13183,17 @@ async function previewFiltro() {
         } else {
           const txt = `[PREVIEW] ${res.liga}: ${res.total_orig} -> ${res.total_pos} `
             + `(${res.removidos} removidos | max=${res.max_matches} jogos | `
-            + `limiar=${Math.round(res.limiar)} min @ ${pct}%)`;
+            + `limiar=${Math.round(res.limiar)} min @ ${_filtMinPorLiga()[res.liga] ? 'corte da liga' : _filtRotulo()})`;
           _filtLogLine(body, txt, res.removidos > 0 ? '' : 'ok');
+          /* 23/12/2026: o corte calculado vai para a caixinha da liga (editavel antes de aplicar) */
+          const cx = Array.from(document.querySelectorAll('.filt-min-liga')).find(i => i.dataset.liga === res.liga);
+          if (cx && !cx.value && res.limiar != null) { cx.value = Math.round(res.limiar); cx.dataset.auto = '1'; cx.style.background = '#fff8dc'; }
         }
       });
       _filtLogLine(body, '');
       _filtLogLine(body, `[FIM PREVIEW] ${r.total_orig} jogadores -> ${r.total_pos} (${r.total_removidos} seriam removidos)`, 'ok');
       _filtLogLine(body, 'Nenhum arquivo foi alterado.');
+      _filtLogLine(body, 'O corte de cada liga foi para a caixinha "min" dela: ajuste o que quiser e clique em Aplicar filtro.', 'ok');
     }
   } catch(e) {
     _filtLogLine(body, 'Erro de conexao: ' + e, 'err');
@@ -13195,7 +13217,7 @@ async function aplicarFiltro() {
   if (!periodo) { alert('Selecione um periodo'); return; }
   if (!ligas.length) { alert('Selecione pelo menos uma liga'); return; }
 
-  if (!confirm(`Aplicar filtro de ${pct}% em ${ligas.length} liga(s) do periodo "${periodo}"?\n\n`
+  if (!confirm(`Aplicar filtro de ${_filtRotulo()} em ${ligas.length} liga(s) do periodo "${periodo}"?\n\n`
     + `Os xlsx originais serao copiados para dados/${periodo}/_pre_filtro/ (se ainda nao existir backup) `
     + `e em seguida sobrescritos com a versao filtrada.`)) {
     return;
@@ -13210,7 +13232,7 @@ async function aplicarFiltro() {
     const res = await fetch('/api/filtrar_minutos', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ periodo, ligas, percentual: pct })
+      body: JSON.stringify({ periodo, ligas, percentual: pct, minutos: _filtMinSelecionado(), minutos_liga: _filtMinPorLiga() })
     }).then(r => r.json());
 
     if (res.erro) {
