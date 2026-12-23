@@ -12188,6 +12188,25 @@ async function criarPeriodo() { /* removido na versao estatica */ }
 // =========================================================================
 // Executar engine (atualizado para periodo)
 // =========================================================================
+/* 23/12/2026: refaz o fisico do periodo (sync SkillCorner + ranking fisico) */
+async function atualizarFisicoRanking() {
+  const periodo = document.getElementById('runPeriodo') ? document.getElementById('runPeriodo').value : '';
+  if (!confirm(`Refazer o fisico (SkillCorner) do periodo "${periodo}"?\n\nLeva de 15 a 25 minutos. O arquivo atual fica guardado como copia.`)) return;
+  const btn = document.getElementById('btnFisRk'), wrap = document.getElementById('logWrap'), body = document.getElementById('logBody'), spinner = document.getElementById('logSpinner');
+  btn.disabled = true; wrap.classList.add('visible'); body.innerHTML = ''; spinner.style.display = 'inline-block';
+  const fim = () => { btn.disabled = false; spinner.style.display = 'none'; };
+  try {
+    const res = await fetch('/api/atualizar_fisico_ranking', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({periodo})}).then(r => r.json());
+    if (res.erro) { body.innerHTML = `<div class="log-line err">${res.erro}</div>`; fim(); return; }
+    const es = new EventSource(`/api/job/${res.job_id}/stream`);
+    es.onmessage = e => {
+      const msg = JSON.parse(e.data); if (msg.type === 'ping') return;
+      if (msg.text != null) { const d = document.createElement('div'); d.className = 'log-line ' + (/Erro|ERROR|Traceback/.test(msg.text) ? 'err' : /Concluido/.test(msg.text) ? 'ok' : ''); d.textContent = msg.text; body.appendChild(d); body.scrollTop = body.scrollHeight; }
+      if (msg.type === 'done' || msg.type === 'end' || msg.done) { es.close(); fim(); }
+    };
+    es.onerror = () => { /* o EventSource reconecta sozinho */ };
+  } catch (e) { body.innerHTML = `<div class="log-line err">Erro de conexao: ${e}</div>`; fim(); }
+}
 // =========================================================================
 // Publicar na Web (Engine + Export + HTML + git push)
 // =========================================================================
