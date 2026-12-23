@@ -409,6 +409,55 @@ th{font-family:var(--body);font-weight:600;letter-spacing:.03em}
 @media (max-width:1150px){.r-res{grid-template-columns:1fr 1.3fr .7fr 1fr!important}}
 @media (max-width:980px){.r-res{grid-template-columns:1fr!important}.cpa .rosa{height:320px;flex:none}}
 @media (max-height:760px){.cpa .rleg{font-size:10.5px}.cpa .rsub{font-size:10px}.cfz2{gap:8px}}
+
+/* 18/12/2026: faixa de velocidade e explicação do % nos cards do físico */
+.fx-fa{font-size:10.5px;line-height:1.25;opacity:.7;margin:1px 0 3px}
+.fx-leg{margin:8px 0 12px;font-size:12px;line-height:1.5;opacity:.85}
+
+/* ===================== 18/12/2026 (Henrique): visual do Scout Center (azul) + versão clara ===================== */
+:root{--bg:#050607;--bg2:#08090b;--panel:#0e1014;--panel2:#14171d;--line:#1d2128;--gold:#4c8dfa;--gold2:#8fb8ff;--acc-rgb:76,141,250;
+ --tx:#e9ecf1;--mut:#a0a8b6;--mut2:#6c7482;--b:#d9d9d9;--b2:#ff9f43;--ok:#22c55e;--mid:#f5b83d;--bad:#ef3f5c;--forte:#fff;--on-acc:#fff;--si-tx:#c4c9d2}
+:root[data-tema="claro"]{color-scheme:light;--bg:#f3f5f8;--bg2:#fff;--panel:#fff;--panel2:#f1f4f8;--line:#dde3ea;--gold:#2463eb;--gold2:#1d55d1;--acc-rgb:36,99,235;
+ --tx:#1b2230;--mut:#566173;--mut2:#8591a1;--b:#3b4250;--b2:#e8590c;--ok:#16a34a;--mid:#c98a06;--bad:#dc2646;--forte:#0b0f17;--si-tx:#374151}
+.voltar,.btn.pri,.pamodo button.on,.arq .lt,.pjtag,.mrow .p,.tag{color:var(--on-acc)!important}
+.sbrand,.si:hover,.si.on,.card h3,.c-bl h3,.chip b,.arq .t,.big .n,.tabs button.on,.pjh b,.pjtit{color:var(--forte)!important}
+.si{color:var(--si-tx)!important}.si:hover{background:var(--panel2)!important}.si.on{background:rgba(var(--acc-rgb),.14)!important}
+.foto,.cf,.foto img{background:var(--panel2)!important}
+.mrow,.cmp-row,td,.pjm{border-bottom-color:var(--line)!important}
+.hero{background:linear-gradient(120deg,var(--panel) 0%,var(--bg2) 60%)!important}
+.hero:after{background:radial-gradient(circle,rgba(var(--acc-rgb),.14),transparent 70%)!important}
+.aviso{color:var(--tx)!important;background:rgba(var(--acc-rgb),.08)!important;border-color:rgba(var(--acc-rgb),.4)!important}
+.arq{background:rgba(var(--acc-rgb),.08)!important;border-color:rgba(var(--acc-rgb),.35)!important}
+.top{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
+.pjtag.t{background:var(--panel2)!important;color:var(--tx)!important}
+.regua .d.me,.regua .d.ot,.mini i.me,.mreg i.me{border-color:var(--bg)!important}
+.pjbar b{border-left-color:var(--tx)!important}
+.search svg{stroke:var(--tx)}
+.sbrand b{color:var(--gold)!important}
+.tema-bt{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;color:var(--tx)}
+.tema-bt:hover{border-color:var(--gold)}.tema-bt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.colar-bt{flex:none;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);color:var(--gold);font-weight:600;font-size:13px;background:transparent}
+.colar-bt:hover{background:rgba(var(--acc-rgb),.12)}
+:root{--trilho:#262b33;--ponto:#3a404a;--ponto-b:#4a515c}
+:root[data-tema="claro"]{--trilho:#e3e8ef;--ponto:#c5cdd8;--ponto-b:#aeb8c5}
+.search input{background:var(--panel)!important;color:var(--tx)!important}.sug{background:var(--panel)!important;box-shadow:0 10px 30px rgba(0,0,0,.25)!important}
+.chip{background:var(--panel2)!important;color:var(--tx)!important;border-color:var(--line)!important}
+.bl,.fq div,.fk,.btn{background:var(--panel2)!important}.btn{color:var(--tx)!important}
+.fzb,.sb .bar,.cmp-row .bar{background:var(--trilho)!important}
+.ln,.mini .ln,.regua .ln,.mreg .ln{background:var(--trilho)!important}
+.mini i,.regua .d,.mreg i{background:var(--ponto)!important;border-color:var(--ponto-b)!important}
+/* selos do app: letra física e seta técnica (mesmas cores do Scout Center: A+ azul) */
+.sc-lt{display:inline-block;min-width:28px;padding:0 6px;border-radius:10px;font-weight:800;font-size:12.5px;line-height:20px;color:#fff;text-align:center;margin-right:5px}
+.sc-lt.Ap{background:#2f6bff}.sc-lt.A{background:#16a34a}.sc-lt.B{background:#d39b06}.sc-lt.C{background:#dc2646}
+.sc-sg{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-weight:800;font-size:10.5px;color:#fff;margin-right:5px}
+.sc-sg.t{background:#2f6bff}.sc-sg.v{background:#16a34a}.sc-sg.a{background:#d39b06}.sc-sg.r{background:#dc2646}
+.chip.sc{display:inline-flex;align-items:center;gap:4px}.chip.sc .sc-lt,.chip.sc .sc-sg{margin-right:1px}
+.colado-av{margin:0 0 12px;padding:9px 12px;border-radius:9px;border:1px solid rgba(var(--acc-rgb),.45);background:rgba(var(--acc-rgb),.08);font-size:13px;color:var(--tx)}
+/* janela de colar */
+#rkcModal .cx{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+#rkcModal textarea{width:100%;box-sizing:border-box;margin:6px 0;font:11px/1.35 ui-monospace,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px}
+#rkcModal .bt{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--tx)}
+#rkcModal .bt.pri{background:var(--gold);border-color:var(--gold);color:#fff}
 </style>
 </head>
 <body>
@@ -433,6 +482,8 @@ th{font-family:var(--body);font-weight:600;letter-spacing:.03em}
     <input id="q" placeholder="Buscar outro jogador, clube ou liga…" autocomplete="off">
     <div class="sug" id="sug"></div>
   </div>
+  <button class="colar-bt" id="colarBt" style="display:none" title="Colar o físico (CSV do SkillCorner) e o técnico (export do Wyscout) deste jogador. Vale no Ranking, na Análise Individual (:5058/:5059) e aqui.">&#9998; Colar físico/técnico</button>
+  <button class="tema-bt" id="temaBt" type="button"></button>
 </div></div>
 <div class="wrap" id="app"><div class="load">carregando…</div></div>
 <script>
@@ -448,12 +499,30 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=(v,d=1)=>v==null?'–':(Math.abs(v)>=1000?Math.round(v).toLocaleString('pt-BR'):(+v).toLocaleString('pt-BR',{maximumFractionDigits:d}));
 const pcls=p=>p==null?'mut':p>=70?'c-ok':p>=40?'c-mid':'c-bad';
+/* 18/12/2026 (Henrique): cada indicador físico diz a faixa de velocidade que conta (SkillCorner) e o % diz o que é */
+const FAIXA={'Distância total':'tudo o que correu, em qualquer velocidade','Distância em corrida':'correndo entre 15 e 20 km/h','Distância em alta velocidade':'correndo entre 20 e 25 km/h','Distância em alta intensidade':'tudo acima de 20 km/h (alta velocidade + sprint)','Sprints':'arrancadas acima de 25 km/h','Acelerações fortes':'acelerações acima de 3 m/s²','Frenagens fortes':'frenagens acima de 3 m/s²','Velocidade máxima':'pico de velocidade (PSV-99: a mais alta que ele sustenta, sem picos falsos)'};
+const PCTX=p=>p==null?'sem comparação':'melhor que '+p+'% da posição na liga';
 const pbg=p=>p==null?'#555':p>=70?'#4ade80':p>=40?'#fbbf24':'#f87171';
 const dbr=s=>s?s.slice(0,10).split('-').reverse().join('/'):'–';
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ligaDe=pk=>pk.split(' - ').slice(-1)[0];
 let charts=[];const kill=()=>{charts.forEach(c=>c.destroy());charts=[]};
-if(window.Chart){Chart.defaults.color='#9a9a9a';Chart.defaults.font.family="'Inter',sans-serif";Chart.defaults.borderColor='#262626';}
+/* 18/12/2026: cores vindas do tema (Scout Center azul / claro) */
+const CV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function C(k,a){ const m={acc:'--gold',tx:'--tx',grid:'--line',line:'--line',panel:'--panel',mut:'--mut',bg:'--bg'}; const v=CV(m[k]||k)||'#888'; if(a==null) return v;
+  const h=v.replace('#',''); return h.length===6?'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')':v; }
+function temaChart(){ if(window.Chart){Chart.defaults.color=C('mut');Chart.defaults.font.family="'Inter',sans-serif";Chart.defaults.borderColor=C('line');} }
+const SOL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>', LUA='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+function aplicaTema(t,salva){ const claro=t==='claro'; if(claro) document.documentElement.dataset.tema='claro'; else delete document.documentElement.dataset.tema;
+  if(salva) try{localStorage.setItem('ficha_tema',claro?'claro':'escuro')}catch(e){}
+  const b=document.getElementById('temaBt'); if(b){ b.innerHTML=claro?LUA:SOL; b.title=claro?'Mudar para o fundo escuro':'Mudar para a versão branca'; }
+  temaChart(); try{ if(typeof F!=='undefined'&&F&&typeof TAB!=='undefined') aba(TAB); }catch(e){} }
+(function(){ let t='escuro'; try{ t=localStorage.getItem('ficha_tema')||localStorage.getItem('hub_tema')||'escuro'; }catch(e){} aplicaTema(t,false);
+  document.getElementById('temaBt').onclick=()=>aplicaTema(document.documentElement.dataset.tema==='claro'?'escuro':'claro',true);
+  /* dentro do Scout Center o Ranking repassa o tema do hub para cá */
+  window.addEventListener('message',e=>{ const d=e.data||{}; if(d.scoutcenter==='tema'&&d.tema) aplicaTema(d.tema==='claro'?'claro':'escuro',false); });
+  try{ if(window.parent!==window) window.parent.postMessage({scoutcenter:'pede-tema'},'*'); }catch(e){}
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ const sb=document.querySelector('.sbrand'); if(sb) sb.innerHTML='<b>Scout</b> Center'; const br=document.querySelector('.brand'); if(br) br.innerHTML='<b>Scout Center</b> <span>Ficha do Jogador</span>'; } })();
 
 /* ---------- voltar ao ranking (modo por cima) ---------- */
 function fechar(){ if(window.parent!==window) window.parent.postMessage({fichaFechar:1},'*'); else history.back(); }
@@ -464,7 +533,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&EMBED&&document.act
 const LIGAS={};let IDX=null;
 async function liga(nome){ if(!LIGAS[nome]) LIGAS[nome]=fetch('data/liga/'+slug(nome)+'.json').then(r=>{if(!r.ok)throw new Error('liga');return r.json()}); return LIGAS[nome]; }
 async function indice(){ if(!IDX) IDX=fetch('data/indice.json').then(r=>r.json()).then(d=>{d.j.forEach(x=>x.s=(x[1]+' '+x[2]+' '+x[3]).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase());return d}); return IDX; }
-async function jogador(pk){ const L=await liga(ligaDe(pk)); const j=L.jogadores[pk]; if(!j) return null; return {...j,pk,liga:L.liga,G:L.grupos[j.g],fis_ate:L.fis_ate,periodo:L.periodo}; }
+/* 18/12/2026: letra física (A+/A/B/C) e seta técnica do app Santa Cruz (base do Campograma), por jogador */
+let SCAPP=null; const pkN=pk=>String(pk||'').replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+async function carregaSC(){ if(SCAPP) return SCAPP; try{ const r=await fetch('data/sc_app.json',{cache:'no-store'}); SCAPP=r.ok?await r.json():{j:{}}; }catch(e){ SCAPP={j:{}}; } return SCAPP; }
+const SC_LETRA={'A+':'A+ · explosivo e com volume','A':'A · tipo físico de quem sobe na posição','B':'B · outro tipo','C':'C · tipo de quem cai'};
+const SC_SETA={top:['▲','t','Top da posição: 80%+ dos fundamentais técnicos no nível de quem sobe'],v:['▲','v','Atende: 60%+ dos fundamentais técnicos no nível de quem sobe'],a:['↔','a','Médio: 35% a 60% dos fundamentais técnicos'],r:['▼','r','Abaixo: menos de 35% dos fundamentais técnicos']};
+function scChips(j){ const x=SCAPP&&SCAPP.j&&SCAPP.j[pkN(j.pk)]; if(!x) return ''; const [L,tipo,seta,si]=x; let h='';
+  if(L) h+=`<span class="chip sc" title="Letra física (régua do app Santa Cruz, contra quem sobe da Brasil B): ${esc(SC_LETRA[L]||L)}${tipo?' · '+esc(tipo):''}"><span class="sc-lt ${L==='A+'?'Ap':L}">${esc(L)}</span>${esc(tipo||'Físico')}</span>`;
+  const sg=SC_SETA[seta]; if(sg) h+=`<span class="chip sc" title="Seta técnica (régua do app Santa Cruz): ${esc(sg[2])}"><span class="sc-sg ${sg[1]}">${sg[0]}</span>Técnico${si?` <b>${si[0]}</b> de <b>${si[1]}</b>`:''}</span>`;
+  return h; }
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname); let COL={pk:null,e:null};
+async function carregaColado(pk){ COL={pk,e:null}; if(!LOCAL) return; try{ const r=await fetch('/api/colados/get?pk='+encodeURIComponent(pk)).then(x=>x.json()); COL.e=r.entrada||null; }catch(e){} }
+async function jogador(pk){ await carregaSC(); await carregaColado(pk); const L=await liga(ligaDe(pk)); const j=L.jogadores[pk]; if(!j) return null; return {...j,pk,liga:L.liga,G:L.grupos[j.g],fis_ate:L.fis_ate,periodo:L.periodo}; }
 
 /* ---------- busca ---------- */
 function ligarBusca(inp,box,onPick,filtro){
@@ -517,6 +597,7 @@ async function ficha(pk){
   kill();$('#app').innerHTML='<div class="load">carregando a ficha…</div>';
   let j;try{j=await jogador(pk)}catch(e){j=null}
   if(!j){$('#app').innerHTML=`<div class="aviso">Jogador não encontrado na base do Ranking deste período.<br><span class="mono mut">${esc(pk)}</span></div>`;return}
+  { const cb=document.getElementById('colarBt'); if(cb){ cb.style.display=LOCAL?'':'none'; cb.onclick=()=>colarAbrir(j); } }
   F=j;CMP=(window._manterCmp&&window._manterCmp.pk!==j.pk)?window._manterCmp:null;window._manterCmp=null;window.scrollTo(0,0);
   const gl=j.g.toLowerCase(),esc_=escudo(j);
   const alt=j.tm&&j.tm.alt&&Math.round(j.tm.alt*100)!==j.alt?`<b>${j.alt}</b> cm <span class="mut">(TM ${Math.round(j.tm.alt*100)})</span>`:`<b>${j.alt||'–'}</b> cm`;
@@ -534,6 +615,7 @@ async function ficha(pk){
         <span class="chip">Pé <b>${esc(j.pe||'–')}</b></span><span class="chip">${alt}</span>
         <span class="chip">Contrato até <b>${j.ct?j.ct.slice(0,7).split('-').reverse().join('/'):'–'}</b></span>
         ${j.tm&&j.tm.valor?`<span class="chip">Valor <b>${esc(j.tm.valor.replace(/\.$/,''))}</b></span>`:''}
+      ${scChips(j)}
       ${(MOSTRAR_ARQ_FISICO&&j.arq)?`<div class="arq" title="Estudo Série A: z contra os ${j.arq.n} jogadores do setor (${esc(j.arq.setor)}) no Brasil A com físico SkillCorner. Explosão = velocidade máxima, sprints, ações de alta intensidade e arrancadas; Volume = distância por 90. Letra pela intensidade: A+ ≥ 90%, A ≥ 67%, B 33–67%, C < 33%."><div><small>ARQUÉTIPO FÍSICO · VS SÉRIE A</small><span class="t">${esc(j.arq.t)}</span></div><span class="lt">${esc(j.arq.l)}</span><div class="ax2"><span>Explosão <b class="${pcls(j.arq.pe)}">${j.arq.pe}%</b></span><span>Volume <b class="${pcls(j.arq.pv)}">${j.arq.pv}%</b></span></div></div>`:''}${pjChip(j)}
       </div>
     </div>
@@ -589,9 +671,9 @@ function campinho(j){
     return `<circle cx="${x}" cy="${y*1.5}" r="${r}" fill="${i===0?'#f2f2f2':'#bdbdbd'}" fill-opacity="${i===0?.95:.75}" stroke="#0a0a0a" stroke-width="1"/>`+
       `<text x="${tx}" y="${y*1.5+(dentro?2.9:2.6)}" text-anchor="${an}" font-size="${r>=11?8:6.8}" font-weight="800" font-family="Inter,sans-serif" fill="#0a0a0a">${v}%</text>`}).join('');
   return `<div class="pp"><svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet">
-   <rect x="1" y="1" width="98" height="148" rx="3" fill="#161616" stroke="#333333"/>
-   <line x1="1" y1="75" x2="99" y2="75" stroke="#333333"/><circle cx="50" cy="75" r="12" fill="none" stroke="#333333"/>
-   <rect x="25" y="1" width="50" height="22" fill="none" stroke="#333333"/><rect x="25" y="127" width="50" height="22" fill="none" stroke="#333333"/>${dots}</svg>
+   <rect x="1" y="1" width="98" height="148" rx="3" fill="${C('panel')}" stroke="${C('line')}"/>
+   <line x1="1" y1="75" x2="99" y2="75" stroke="${C('line')}"/><circle cx="50" cy="75" r="12" fill="none" stroke="${C('line')}"/>
+   <rect x="25" y="1" width="50" height="22" fill="none" stroke="${C('line')}"/><rect x="25" y="127" width="50" height="22" fill="none" stroke="${C('line')}"/>${dots}</svg>
    <div class="ppl">${lista.slice(0,6).map(([p,v],i)=>`<div><span class="${i===0?'g':''}">${p}</span><i style="width:${v}%"></i><b>${v}%</b></div>`).join('')}<small>${fonte}</small></div></div>`;
 }
 function fortesCard(j,cls,titulo,ls){
@@ -628,10 +710,10 @@ function rosaPA(j){
     let cel='';
     for(let b=0;b<NB;b++){
       const ri=r0+(R-r0)*b/NB+1,ro=r0+(R-r0)*(b+1)/NB-1,cheio=nivel!=null&&nivel>=(b+1)*10,parte=nivel!=null&&!cheio&&nivel>b*10;
-      cel+=`<path d="${setor(ri,ro,a0,a1)}" fill="${cheio||parte?corN(p):'#242424'}" fill-opacity="${cheio?(.45+.55*(b+1)/NB).toFixed(2):parte?(.3*(nivel-b*10)/10+.15).toFixed(2):1}"/>`;
+      cel+=`<path d="${setor(ri,ro,a0,a1)}" fill="${cheio||parte?corN(p):C('--trilho')}" fill-opacity="${cheio?(.45+.55*(b+1)/NB).toFixed(2):parte?(.3*(nivel-b*10)/10+.15).toFixed(2):1}"/>`;
     }
     if(nmed!=null){const rm=r0+(R-r0)*nmed/100,[mx1,my1]=pt(rm,a0-gap*.6),[mx2,my2]=pt(rm,a1+gap*.6);
-      cel+=`<path d="M${mx1},${my1} A${rm},${rm} 0 0 1 ${mx2},${my2}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="4 2.5"/>`}
+      cel+=`<path d="M${mx1},${my1} A${rm},${rm} 0 0 1 ${mx2},${my2}" fill="none" stroke="${C('tx')}" stroke-width="2.2" stroke-dasharray="4 2.5"/>`}
     g+=`<g><title>${tip(e)}</title>${cel}</g>`;
     const ca=Math.cos(am),sa=Math.sin(am),[lx,ly]=pt(R+16,am),anc=ca>0.25?'start':ca<-0.25?'end':'middle';
     const ls=quebra(e[0]),hl=16+ls.length*12+12,y0=ly+(sa>0.5?14:sa<-0.5?-hl+14:14-hl/2);
@@ -641,7 +723,7 @@ function rosaPA(j){
       `<text x="${lx}" y="${y0+14+ls.length*12}" text-anchor="${anc}" font-size="10.5" fill="#999999">${esc(pequeno)}</text></g>`;
   });
   const vs=E.map(e=>e[2]).filter(v=>v!=null),med=vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):null;
-  g+=`<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="#0f0f0f" stroke="#333333"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="20" font-weight="800" fill="${corN(med)}">${med??'–'}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="7" fill="#999999" letter-spacing=".04em">PCT MÉDIO</text>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r0-4}" fill="${C('panel')}" stroke="${C('line')}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="20" font-weight="800" fill="${corN(med)}">${med??'–'}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="7" fill="#999999" letter-spacing=".04em">PCT MÉDIO</text>`;
   const subs=E.some(e=>e[7]);
   return `<div class="rosa"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet" font-family="Inter,sans-serif">${g}${lab}</svg></div>
    <div class="rsub">${VAL?`Blocos = valor do jogador entre o menor e o maior da liga`:`Blocos = percentil (10 pontos cada)`} entre os ${j.ng} ${esc(j.pa.t)} da liga · <b style="color:#fff">- - -</b> média da liga · cor pelo percentil: <b style="color:#3dbf6b">70+</b> <b style="color:#f0b429">40–69</b> <b style="color:#e5534b">0–39</b>${subs?' · <i>itálico</i> = indicador aproximado':''}</div>`;
@@ -686,7 +768,7 @@ function resumo(){
   let fis=`<div class="semfis">Sem físico da SkillCorner nos últimos 12 meses.</div>`;
   if(j.fis){
     const ult=j.fj?j.fj.slice(-8):[],mxh=Math.max(...ult.map(x=>x[8]||0),j.fis[3][3]||0)||1;
-    fis=`<div class="fq">${FQ.map(i=>{const x=j.fis[i];const d=x[1]==='km/h'?1:0;return `<div title="${x[0]}: ${fmt(x[2],d)} ${x[1]} · mediana da liga ${fmt(x[3],d)} ${x[1]}"><span>${x[0].replace('Distância em alta intensidade','Alta intensidade').replace('Velocidade máxima','Vel. máxima')}</span><b class="${pcls(x[4])}">${x[4]??'–'}%</b><small>${fmt(x[2],d)} · liga ${fmt(x[3],d)}</small></div>`}).join('')}</div>
+    fis=`<div class="fq">${FQ.map(i=>{const x=j.fis[i];const d=x[1]==='km/h'?1:0;return `<div title="${x[0]} (${FAIXA[x[0]]||''}): ${fmt(x[2],d)} ${x[1]} · mediana da posição na liga ${fmt(x[3],d)} ${x[1]} · ${PCTX(x[4])}"><span>${x[0].replace('Distância em alta intensidade','Alta intensidade').replace('Velocidade máxima','Vel. máxima')}</span><b class="${pcls(x[4])}">${x[4]??'–'}%</b><small>${fmt(x[2],d)} · liga ${fmt(x[3],d)}</small></div>`}).join('')}</div>
     ${ult.length?`<div class="forma"><div class="mono mut sm">ALTA INTENSIDADE · ÚLTIMOS ${ult.length} JOGOS</div><div class="fbars">
       <i class="fmed" style="bottom:${100*(j.fis[3][3]||0)/mxh}%" title="mediana da posição na liga"></i>
       ${ult.map(x=>`<div title="${esc(x[1])} · ${dbr(x[0])} · ${x[3]} min · ${fmt(x[8],0)} m"><i style="height:${100*(x[8]||0)/mxh}%;opacity:${x[3]>=60?1:.35}"></i><span>${x[0].slice(8,10)}/${x[0].slice(5,7)}</span></div>`).join('')}</div></div>`:''}`;
@@ -716,20 +798,66 @@ function tecnico(){
 }
 function fisico(){
   const j=F;
-  if(!j.fj){$('#pane').innerHTML='<div class="semfis">Sem físico jogo a jogo da SkillCorner para este jogador nos últimos 12 meses.</div>';return}
+  const ce=COL.pk===j.pk&&COL.e&&COL.e.fis?COL.e:null;
+  if(!j.fj){ if(ce){ $('#pane').innerHTML=fisColadoHTML(ce,j); return; } $('#pane').innerHTML='<div class="semfis">Sem físico jogo a jogo da SkillCorner para este jogador nos últimos 12 meses.'+(LOCAL?' Use <b>✎ Colar físico/técnico</b> no topo para colar o CSV do SkillCorner.':'')+'</div>';return}
   const k=FISK,fk=j.fis[k];
   $('#pane').innerHTML=`<div class="t1 r-fis">
-  <div class="fx">${j.fis.map((x,i)=>`<div class="fk ${i===k?'on':''}" data-k="${i}" title="Clique para ver jogo a jogo"><div class="l">${x[0]}</div><div class="v">${fmt(x[2],x[1]==='km/h'?1:(x[2]>=100?0:1))} <small>${x[1]}</small> <span class="p ${pcls(x[4])}">${x[4]??'–'}%</span></div><div class="m">liga ${fmt(x[3],x[1]==='km/h'?1:(x[3]>=100?0:1))}</div></div>`).join('')}</div>
+  <div class="fx">${j.fis.map((x,i)=>`<div class="fk ${i===k?'on':''}" data-k="${i}" title="${esc(x[0]+': '+(FAIXA[x[0]]||'')+'. O % = '+PCTX(x[4])+'. Clique para ver jogo a jogo')}"><div class="l">${x[0]}</div><div class="fx-fa">${FAIXA[x[0]]||''}</div><div class="v">${fmt(x[2],x[1]==='km/h'?1:(x[2]>=100?0:1))} <small>${x[1]}</small> <span class="p ${pcls(x[4])}">${x[4]??'–'}%</span></div><div class="m">liga ${fmt(x[3],x[1]==='km/h'?1:(x[3]>=100?0:1))} · <span class="${pcls(x[4])}">${x[4]==null?'sem %':PCTX(x[4]).replace(' na liga','')}</span></div></div>`).join('')}</div>
+  <p class="fx-leg">O <b>%</b> é a colocação dele entre os jogadores da mesma posição na liga: <b>28%</b> quer dizer que ele faz mais que 28% deles (e menos que 72%). Verde 70% ou mais, amarelo 40 a 69%, vermelho abaixo de 40%. "liga" é a mediana da posição. Faixas de velocidade do SkillCorner.</p>
   <div class="card cg"><h3>${fk[0]} jogo a jogo <small>${fk[1]} por 90 · barra clara = menos de 60 min · tracejado = mediana da posição na liga (${fk[6]} jogadores)</small></h3>
   <div class="chartbox"><canvas id="cf"></canvas></div></div></div>`;
   document.querySelectorAll('.fk').forEach(el=>el.onclick=()=>{FISK=+el.dataset.k;fisico()});
   const js=j.fj,lab=js.map(x=>x[0].slice(8,10)+'/'+x[0].slice(5,7)),col=5+k;
   charts.push(new Chart($('#cf'),{type:'bar',data:{labels:lab,datasets:[
     {type:'line',data:js.map(()=>fk[3]),borderColor:'#888',borderDash:[6,5],pointRadius:0,borderWidth:2},
-    {data:js.map(x=>x[col]),backgroundColor:js.map(x=>x[3]>=60?'#f5c518':'rgba(245,197,24,.3)'),borderRadius:4}]},
+    {data:js.map(x=>x[col]),backgroundColor:js.map(x=>x[3]>=60?C('acc'):C('acc',.3)),borderRadius:4}]},
     options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===1,callbacks:{title:i=>`${js[i[0].dataIndex][1]} · ${lab[i[0].dataIndex]}`,afterLabel:i=>`${js[i.dataIndex][3]} min · ${js[i.dataIndex][2]}`}}},
-    scales:{y:{beginAtZero:fk[1]!=='km/h',grid:{color:'#1f1f1f'}},x:{grid:{display:false},ticks:{maxRotation:60,font:{size:10}}}}}}));
+    scales:{y:{beginAtZero:fk[1]!=='km/h',grid:{color:C('grid')}},x:{grid:{display:false},ticks:{maxRotation:60,font:{size:10}}}}}}));
 }
+/* físico colado à mão (Portal Skillcorner/dados/colados.json): sem jogo a jogo, mostra os totais por 90 */
+const FIS_COL=[['distance_p90','Distância total','m'],['running_distance_p90','Distância em corrida','m'],['hsr_distance_p90','Distância em alta velocidade','m'],['hi_distance_p90','Distância em alta intensidade','m'],['sprint_count_p90','Sprints','nº'],['high_accel_p90','Acelerações fortes','nº'],['high_decel_p90','Frenagens fortes','nº'],['psv99','Velocidade máxima','km/h']];
+function fisColadoHTML(e,j){ const f=e.fis||{}, base=(j.fis||[]);
+  return `<div class="colado-av">Físico <b>colado à mão</b> em ${esc(e.fis_em||'')}${e.fis_jogos!=null?` · <b>${e.fis_jogos}</b> jogos`:''} (CSV do SkillCorner). Sem jogo a jogo: os números são a média por 90 do arquivo colado. Vale também no Ranking e na Análise Individual.</div>
+  <div class="fx">${FIS_COL.map(([k,rot,un])=>{ const v=f[k]; const b=base.find(x=>x[0]===rot); return `<div class="fk" title="${esc(rot+': '+(FAIXA[rot]||''))}"><div class="l">${rot}</div><div class="fx-fa">${FAIXA[rot]||''}</div><div class="v">${v==null?'–':fmt(v,un==='km/h'?1:(v>=100?0:1))} <small>${un}</small></div><div class="m">${b&&b[3]!=null?'liga '+fmt(b[3],un==='km/h'?1:(b[3]>=100?0:1)):'colado'}</div></div>`; }).join('')}</div>`; }
+function colLinhas(texto){ texto=String(texto||'').replace(/^\uFEFF/,'').trim(); if(!texto) return []; const l0=texto.split(/\r?\n/)[0]||'', cont=ch=>l0.split(ch).length-1;
+  const sep=cont('\t')>0&&cont('\t')>=cont(';')?'\t':(cont(';')>=cont(',')?';':','); const out=[]; let campo='',linha=[],q=false;
+  for(let i=0;i<texto.length;i++){ const c=texto[i]; if(q){ if(c==='"'&&texto[i+1]==='"'){campo+='"';i++;} else if(c==='"') q=false; else campo+=c; }
+    else if(c==='"') q=true; else if(c===sep){linha.push(campo);campo='';} else if(c==='\n'||c==='\r'){ if(c==='\r'&&texto[i+1]==='\n') i++; linha.push(campo); if(linha.some(x=>x!=='')) out.push(linha); linha=[]; campo=''; } else campo+=c; }
+  linha.push(campo); if(linha.some(x=>x!=='')) out.push(linha); return out; }
+async function colXlsx(arq){ if(!window.XLSX) await new Promise((ok,er)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload=ok; sc.onerror=er; document.head.appendChild(sc); });
+  const wb=XLSX.read(await arq.arrayBuffer(),{type:'array'}); return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}).filter(l=>l.some(x=>x!=='')).map(l=>l.map(x=>x==null?'':String(x))); }
+let CJ=null, CLID={fis:null,tec:null};
+function colarModal(){ let m=document.getElementById('rkcModal'); if(m) return m; m=document.createElement('div'); m.id='rkcModal';
+  m.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto';
+  m.innerHTML=`<div style="width:min(720px,100%);background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13px">
+   <div style="display:flex;align-items:center;justify-content:space-between"><b id="colTit" style="font-size:15px;color:var(--gold)">Físico e técnico</b><button class="bt" data-fx>×</button></div>
+   <p style="margin:6px 0;color:var(--mut)">O que for colado troca os números deste jogador no Ranking (painel e aba Físico), na Análise Individual (:5058/:5059) e aqui na ficha. A média e o melhor da liga continuam os da base; as notas do ranking não são recalculadas.</p>
+   <div class="cx"><b>🏃 Físico · SkillCorner</b> <span style="color:var(--mut)">(CSV do site: cabeçalho + a linha do jogador; ou o arquivo)</span><textarea id="colFis" rows="3"></textarea><input type="file" id="colFisA" accept=".csv,.xlsx,.xls,text/csv"><div id="colFisP" style="margin-top:6px;font-size:12px"></div></div>
+   <div class="cx"><b>📊 Técnico · Wyscout</b> <span style="color:var(--mut)">(export do jogador em .xlsx ou .csv; ou cole cabeçalho + linha)</span><textarea id="colTec" rows="2"></textarea><input type="file" id="colTecA" accept=".xlsx,.xls,.csv"><div id="colTecP" style="margin-top:6px;font-size:12px"></div></div>
+   <div id="colAtual" style="font-size:12px;color:var(--mut)"></div><div id="colMsg" style="font-size:12px;margin-top:6px"></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><button class="bt" id="colTirar">Tirar os dados colados</button><span style="margin-left:auto"></span><button class="bt" data-fx>Cancelar</button><button class="bt pri" id="colSalvar">Salvar</button></div></div>`;
+  document.body.appendChild(m); m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-fx]')) m.style.display='none'; });
+  const ler=async(tipo,linhas,origem)=>{ const pv=document.getElementById(tipo==='fis'?'colFisP':'colTecP');
+    if(!linhas||linhas.length<2){ CLID[tipo]=null; pv.innerHTML='<span style="color:var(--bad)">precisa do cabeçalho + a linha do jogador</span>'; return; }
+    const r=await fetch('/api/colados/ler',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,cab:linhas[0],linhas:linhas.slice(1),nome:CJ.n||''})}).then(x=>x.json()).catch(()=>({erro:'o Ranking (:5053) não respondeu'}));
+    if(r.erro){ CLID[tipo]=null; pv.innerHTML='<span style="color:var(--bad)">'+esc(r.erro)+'</span>'; return; }
+    CLID[tipo]=r; const lista=tipo==='fis'?(r.previa_rk||[]):(r.previa||[]), info=r[tipo+'_info']||{};
+    pv.innerHTML=`<div style="color:var(--ok)">✓ ${esc(origem)}: <b>${lista.length}</b> indicadores lidos${info.nome?' · linha de <b>'+esc(info.nome)+'</b>':''}</div>`; };
+  [['colFis','fis'],['colTec','tec']].forEach(([id,t])=>document.getElementById(id).addEventListener('input',e=>{ if(!e.target.value.trim()){ CLID[t]=null; return; } ler(t,colLinhas(e.target.value),'colado'); }));
+  [['colFisA','fis'],['colTecA','tec']].forEach(([id,t])=>document.getElementById(id).addEventListener('change',async e=>{ const a=e.target.files[0]; if(!a) return; try{ ler(t,/\.xlsx?$/i.test(a.name)?await colXlsx(a):colLinhas(await a.text()),a.name); }catch(err){ document.getElementById(t==='fis'?'colFisP':'colTecP').innerHTML='<span style="color:var(--bad)">não consegui ler o arquivo</span>'; } }));
+  document.getElementById('colSalvar').onclick=async()=>{ const msg=document.getElementById('colMsg'); if(!CLID.fis&&!CLID.tec){ msg.innerHTML='<span style="color:var(--bad)">Cole o físico ou envie o técnico.</span>'; return; }
+    const r=await fetch('/api/colados/salvar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pk:CJ.pk,fis:CLID.fis,tec:CLID.tec,nome:CJ.n,pos:CJ.g,team:CJ.c,league:CJ.liga})}).then(x=>x.json()).catch(()=>({erro:'o Ranking (:5053) não respondeu'}));
+    if(r.erro){ msg.innerHTML='<span style="color:var(--bad)">'+esc(r.erro)+'</span>'; return; }
+    m.style.display='none'; await carregaColado(CJ.pk); if(typeof TAB!=='undefined') aba(TAB); };
+  document.getElementById('colTirar').onclick=async()=>{ const b=document.getElementById('colTirar'); if(!b.dataset.c){ b.dataset.c=1; b.textContent='Confirmar: voltar aos números da base'; return; }
+    await fetch('/api/colados/remover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chave:CJ.pk})}); m.style.display='none'; await carregaColado(CJ.pk); if(typeof TAB!=='undefined') aba(TAB); };
+  return m; }
+function colarAbrir(j){ CJ=j; CLID={fis:null,tec:null}; const m=colarModal();
+  ['colFis','colTec','colFisA','colTecA'].forEach(id=>document.getElementById(id).value=''); ['colFisP','colTecP','colMsg'].forEach(id=>document.getElementById(id).innerHTML='');
+  const b=document.getElementById('colTirar'); delete b.dataset.c; b.textContent='Tirar os dados colados';
+  document.getElementById('colTit').textContent='Físico e técnico · '+j.n; const e=COL.pk===j.pk?COL.e:null;
+  document.getElementById('colAtual').innerHTML=e&&(e.fis_em||e.tec_em)?'Hoje: '+[e.fis_em?'físico colado em <b>'+esc(e.fis_em)+'</b>':'físico da base',e.tec_em?'técnico colado em <b>'+esc(e.tec_em)+'</b>':'técnico da base'].join(' · ')+'.':'Hoje: números da base.';
+  b.style.display=e&&(e.fis_em||e.tec_em)?'':'none'; m.style.display='flex'; }
 function jogos(){
   const j=F;
   if(!j.fj){$('#pane').innerHTML='<div class="semfis">Sem jogos da SkillCorner para este jogador nos últimos 12 meses.</div>';return}
@@ -770,17 +898,17 @@ async function comparar(){
   </div>`;
   {const rc=$('.r-cmp'),tp=$('.cmp-top');if(rc&&innerWidth>980)rc.style.height=Math.max(220,$('#pane').clientHeight-tp.offsetHeight-10)+'px';}
   const ds=(x,cor,bg)=>({label:x.n,data:[...bl.map(n=>{const b=(x.b||[]).find(y=>y[0]===n);return b?b[1]:null}),pctFis(x)],borderColor:cor,backgroundColor:bg,pointBackgroundColor:cor,borderWidth:2.5});
-  charts.push(new Chart($('#rd'),{type:'radar',data:{labels:[...bl,'Físico'],datasets:[{data:[...bl,0].map(()=>50),borderColor:'#777',borderDash:[5,5],pointRadius:0,fill:false,borderWidth:1.5},ds(j,'#f5c518','rgba(245,197,24,.18)'),ds(O,'#ffffff','rgba(255,255,255,.14)')]},
-    options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent',color:'#555'},grid:{color:'#2a2a2a'},angleLines:{color:'#2a2a2a'},pointLabels:{color:'#e8e8e8',font:{family:"'Inter'",size:12,weight:'600'}}}}}}));
+  charts.push(new Chart($('#rd'),{type:'radar',data:{labels:[...bl,'Físico'],datasets:[{data:[...bl,0].map(()=>50),borderColor:'#777',borderDash:[5,5],pointRadius:0,fill:false,borderWidth:1.5},ds(j,C('acc'),C('acc',.18)),ds(O,C('tx'),C('tx',.14))]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent',color:'#555'},grid:{color:C('grid')},angleLines:{color:C('grid')},pointLabels:{color:C('tx'),font:{family:"'Inter'",size:12,weight:'600'}}}}}}));
   if($('#sc')){const P=j.G.disp.p,mx=P.reduce((s,p)=>s+p[2],0)/P.length,my=P.reduce((s,p)=>s+p[3],0)/P.length;
-    const quem=p=>p[0]===j.n&&p[1]===j.c?1:p[0]===O.n&&p[1]===O.c?2:0,cor=p=>['#4a4a4a','#f5c518','#ffffff'][quem(p)];
+    const quem=p=>p[0]===j.n&&p[1]===j.c?1:p[0]===O.n&&p[1]===O.c?2:0,cor=p=>[C('mut2'),C('acc'),C('tx')][quem(p)];
     const xs=P.map(p=>p[2]),ys=P.map(p=>p[3]);
     charts.push(new Chart($('#sc'),{type:'scatter',data:{datasets:[
       {data:P.map(p=>({x:p[2],y:p[3],n:p[0],c:p[1]})),pointBackgroundColor:P.map(cor),pointRadius:P.map(p=>quem(p)?8:4),pointBorderColor:P.map(p=>quem(p)?'#fff':'transparent'),pointBorderWidth:2},
       {type:'line',data:[{x:mx,y:Math.min(...ys)},{x:mx,y:Math.max(...ys)}],borderColor:'#555',borderDash:[4,4],pointRadius:0,borderWidth:1},
       {type:'line',data:[{x:Math.min(...xs),y:my},{x:Math.max(...xs),y:my}],borderColor:'#555',borderDash:[4,4],pointRadius:0,borderWidth:1}]},
       options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex===0,callbacks:{label:i=>`${i.raw.n} (${i.raw.c}) · ${i.raw.x} · ${i.raw.y}`}}},
-      scales:{x:{title:{display:true,text:j.G.disp.x},grid:{color:'#1f1f1f'}},y:{title:{display:true,text:j.G.disp.y},grid:{color:'#1f1f1f'}}}},
+      scales:{x:{title:{display:true,text:j.G.disp.x},grid:{color:C('grid')}},y:{title:{display:true,text:j.G.disp.y},grid:{color:C('grid')}}}},
       plugins:[{id:'nomes',afterDatasetsDraw(c){const ctx=c.ctx,m=c.getDatasetMeta(0);ctx.save();ctx.font="600 12px 'Inter'";P.forEach((p,i)=>{if(quem(p)){const el=m.data[i];ctx.fillStyle=cor(p);ctx.fillText(p[0],el.x+10,el.y+4)}});ctx.restore()}}]}));}
 }
 

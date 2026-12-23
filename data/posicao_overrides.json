@@ -899,6 +899,33 @@
       "old_group": "Atacante",
       "nota": "",
       "data": "2026-11-23"
+    },
+    {
+      "player": "J. Torres",
+      "team": "Tolima",
+      "league": "Colombia A",
+      "new_group": "Meia",
+      "old_group": "Atacante",
+      "nota": "",
+      "data": "2026-12-18"
+    },
+    {
+      "player": "David Braga",
+      "team": "Remo",
+      "league": "Brasil A",
+      "new_group": "Meia",
+      "old_group": "Extremo - Direita",
+      "nota": "",
+      "data": "2026-12-18"
+    },
+    {
+      "player": "Gabriel Bontempo",
+      "team": "Santos",
+      "league": "Brasil A",
+      "new_group": "Meia",
+      "old_group": "Extremo - Direita",
+      "nota": "",
+      "data": "2026-12-18"
     }
   ]
 }
