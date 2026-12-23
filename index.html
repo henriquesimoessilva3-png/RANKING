@@ -13089,11 +13089,13 @@ async function loadFiltLigas() {
     }
     container.innerHTML = r.arquivos.map(a =>
       `<label style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--bota-muted);cursor:pointer;min-width:120px;padding:2px 4px;border:1px solid var(--bota-border);border-radius:2px">
-        <input type="checkbox" class="filt-cb" value="${a.liga.replace(/"/g,'&quot;')}" checked onchange="updateFiltCount()"> <span style="flex:1">${a.liga}</span>
-        <input type="number" class="filt-min-liga" data-liga="${a.liga.replace(/"/g,'&quot;')}" min="0" step="50" placeholder="min" title="Corte proprio desta liga, em minutos (vazio = usa o corte geral)" style="width:58px;font-size:10px;padding:1px 3px" onclick="event.stopPropagation()" oninput="this.style.background='';delete this.dataset.auto">
+        <input type="checkbox" class="filt-cb" value="${a.liga.replace(/"/g,'&quot;')}" checked onchange="updateFiltCount()"> <span style="flex:1;white-space:nowrap">${a.liga}</span>
+        <input type="number" class="filt-min-liga" data-liga="${a.liga.replace(/"/g,'&quot;')}" min="0" step="50" placeholder="min" title="Corte proprio desta liga, em minutos (vazio = usa o corte geral)" style="width:46px;font-size:10px;padding:1px 3px;letter-spacing:0" onclick="event.stopPropagation()" oninput="this.style.background='';delete this.dataset.auto;_filtFica(this)">
+        <span class="filt-fica" style="font-size:8.5px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--bota-muted);white-space:nowrap;min-width:58px"></span>
       </label>`
     ).join('');
     updateFiltCount();
+    cortesAoVivo();
   } catch(e) {
     container.innerHTML = '<span class="muted small">Erro: ' + e + '</span>';
     updateFiltCount();
@@ -13106,8 +13108,40 @@ function updateFiltCount() {
   if (el) el.textContent = `(${checked} selecionadas)`;
 }
 
+/* 23/12/2026: ao escolher 30/40/50% ou minutos, cada liga ja mostra o corte e quantos ficam */
+let _FILT_MIN = null, _FILT_MIN_P = '';
+async function cortesAoVivo() {
+  const periodo = (document.getElementById('filtPeriodo') || {}).value;
+  if (!periodo) return;
+  if (_FILT_MIN_P !== periodo) {
+    _FILT_MIN = null; _FILT_MIN_P = periodo;
+    document.querySelectorAll('.filt-fica').forEach(e => e.textContent = 'lendo…');
+    try { _FILT_MIN = (await fetch('/api/filtro_minutagem_ligas?periodo=' + encodeURIComponent(periodo)).then(r => r.json())).ligas || {}; }
+    catch (e) { _FILT_MIN = {}; }
+  }
+  if (!_FILT_MIN) return;
+  const fixo = _filtMinSelecionado(), pct = _filtPctSelecionado();
+  document.querySelectorAll('.filt-min-liga').forEach(i => {
+    const d = _FILT_MIN[i.dataset.liga], fica = i.parentElement.querySelector('.filt-fica');
+    if (!d || d.erro) { if (fica) fica.textContent = ''; return; }
+    if (!i.value || i.dataset.auto) {
+      i.value = Math.round(fixo ? fixo : d.max_jogos * 90 * pct / 100);
+      i.dataset.auto = '1'; i.style.background = '#fff8dc';
+    }
+    _filtFica(i);
+  });
+}
+function _filtFica(i) {
+  const d = _FILT_MIN && _FILT_MIN[i.dataset.liga], fica = i.parentElement.querySelector('.filt-fica');
+  if (!d || !fica || d.erro) return;
+  const c = parseFloat(i.value) || 0, n = d.minutos.filter(m => m >= c).length;
+  fica.textContent = `fica ${n}/${d.minutos.length}`;
+}
+document.addEventListener('change', e => { if (e.target && e.target.name === 'filtPct') cortesAoVivo(); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'filtMin') cortesAoVivo(); });
 function limparCortesLiga() {
   document.querySelectorAll('.filt-min-liga').forEach(i => { i.value = ''; i.style.background = ''; delete i.dataset.auto; });
+  document.querySelectorAll('.filt-fica').forEach(e => e.textContent = '');
 }
 function toggleAllFiltLigas(state) {
   document.querySelectorAll('.filt-cb').forEach(cb => cb.checked = state);
