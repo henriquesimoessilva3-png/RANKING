@@ -94,7 +94,29 @@
     const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    return c.toDataURL('image/png');
+    return c.toDataURL('image/webp', .75);   // 28/12: era PNG e a lista passou do teto de 1 MiB do doc
+  }
+  // 28/12 (erro "_rj_lista ... exceeds 1,048,576 bytes"): as miniaturas antigas eram PNG grandes. Reencolhe em
+  // WebP as que passam de 4 KB (foto 72 px, escudo 32 px) e tira as dos relatórios apagados.
+  async function encolherDado(d, lado) {
+    if (!d || d.length < 4000) return d;
+    const im = new Image(); im.src = d; await im.decode().catch(() => {});
+    if (!im.naturalWidth) return '';
+    const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/webp', .75);
+  }
+  async function encolherLista() {
+    const s = await doc(LISTA).get(), it = (s.exists && s.data().itens) || {}, novo = {};
+    const antes = JSON.stringify(it).length;
+    for (const [slug, m] of Object.entries(it)) {
+      const f = m.apagado ? '' : await encolherDado(m.foto, 72), e = m.apagado ? '' : await encolherDado(m.escudo, 32);
+      if (f !== (m.foto || '') || e !== (m.escudo || '')) novo[slug] = {foto: f, escudo: e};
+    }
+    if (Object.keys(novo).length) await doc(LISTA).set({itens: novo}, {merge: true});
+    Object.keys(miniCache).forEach(k => delete miniCache[k]);
+    return {antes, mudou: Object.keys(novo).length};
   }
 
   /* ── relatórios ── */
@@ -198,11 +220,13 @@
     } catch (e) { console.warn('cópia de segurança', e); }
     const mc = miniCache[slug] = miniCache[slug] || {};
     const foto = R.img?.foto || '', escudo = R.img?.escudo || '';
-    if (mc.foto_ref !== foto) { mc.foto_ref = foto; mc.foto = await miniatura(foto, 96); }
-    if (mc.escudo_ref !== escudo) { mc.escudo_ref = escudo; mc.escudo = await miniatura(escudo, 40); }
-    await doc(LISTA).set({itens: {[slug]: {nome: R.nome || slug, linha: R.linha || '', sigla: R.sigla || '', atualizado: agora,
+    if (mc.foto_ref !== foto) { mc.foto_ref = foto; mc.foto = await miniatura(foto, 72); }
+    if (mc.escudo_ref !== escudo) { mc.escudo_ref = escudo; mc.escudo = await miniatura(escudo, 32); }
+    const item = () => doc(LISTA).set({itens: {[slug]: {nome: R.nome || slug, linha: R.linha || '', sigla: R.sigla || '', atualizado: agora,
       foto: mc.foto || '', escudo: mc.escudo || '', apagado: false,
       wy: R.fontes?.wy_id ?? null, tm: R.fontes?.tm_id != null ? String(R.fontes.tm_id) : null}}}, {merge: true});   // wy/tm: o Novo atleta avisa se o jogador já tem relatório
+    try { await item(); }
+    catch (e) { if (!/exceeds the maximum allowed size|1,048,576/.test(e.message || '')) throw e; await encolherLista(); await item(); }   // lista cheia: encolhe as miniaturas e tenta de novo
     limparLixo();
   }
   async function novo(nome, modelo) {
@@ -217,5 +241,5 @@
   }
 
   window.Banco = {listar, apagados, restaurar, ler, gravar, novo, apagar, guardarImagem, apagarImagem, carregarImagens, url, slugify,
-    vigiar, copias, restaurarCopia, guardarAntes, quando};
+    vigiar, copias, restaurarCopia, guardarAntes, quando, encolherLista};
 })();
