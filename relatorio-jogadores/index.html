@@ -302,6 +302,7 @@
   <button id="bAuto" disabled title="Folha 2: Transfermarkt · Folha 3: ogol + Transfermarkt + Wyscout">⚡ Preencher automático</button>
   <button id="bAtu" disabled title="Refaz só os números (Transfermarkt, ogol e Wyscout): idade, contrato, valor, transferências e lesões novas, histórico e os blocos da folha 3. Não mexe nos textos do scout nem nas suas escolhas.">↻ Atualizar dados</button>
   <button id="bComp" disabled title="Folhas 4 a 7: páginas do PDF do Portal Comparativo">📊 Analytics (PDF do Comparativo)</button>
+  <select id="selAnal" title="Páginas de Analytics no PDF: resumido = só técnico/físico vs. titular e tabela do elenco (padrão, pedido do Brunno/Pedro 28/12); full = as 4 páginas"><option value="">PDF resumido (Analytics 2 págs)</option><option value="1">PDF full (Analytics 4 págs)</option></select>
   <button id="bPdf" class="pri" disabled>Gerar PDF</button>
   <button id="bKey" class="pri" disabled title="Monta o .key no Keynote deste Mac (textos editáveis); também grava um .pptx na pasta pdfs">Gerar Keynote</button>
   <button id="bPpt" class="pri" disabled title="Baixa o .pptx (PowerPoint, textos editáveis). Também abre no Keynote.">Gerar PowerPoint</button>
@@ -403,6 +404,7 @@
 const $ = id => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
 const MODO_PDF = PARAMS.get('pdf') === '1';
+const PDF_RESUMIDO = MODO_PDF && PARAMS.get('full') !== '1';   // Keynote/PowerPoint pedem full=1
 if (MODO_PDF) document.body.classList.add('pdf');
 let SLUG = PARAMS.get('r') || '', R = null, salvarTimer = null, slotAtivo = null;
 
@@ -583,6 +585,7 @@ function F2(){
     <img class="abs" src="${CAMPO_F3}" alt="" style="left:1015px;top:176px;width:169px;height:253px">${pts}
     ${L(1215,180,'PRINCIPAL')}<div class="tag-pos" style="left:1202px;top:198px;width:216px;height:33px;background:#000;color:#fff">${TI('ficha.principal')}</div>
     ${L(1215,238,'SECUNDÁRIA')}<div class="tag-pos" style="left:1202px;top:259px;width:216px;height:32px;background:#929292;color:#fff">${TI('ficha.secundaria')}</div>
+    ${MODO_PDF && !String(R.ficha?.terciaria ?? '').replace(/[-–\s]/g, '') ? '' : `${L(1215,298,'TERCIÁRIA')}<div class="tag-pos" style="left:1202px;top:319px;width:216px;height:32px;background:#c4c4c4;color:#fff">${TI('ficha.terciaria')}</div>`}
 
     ${faixa(1420,130,231,'ALTURA (APROX.)')}
     <img class="abs" src="static/img/silhueta.png" style="left:1390px;top:178px;width:252px;height:252px" alt="">
@@ -807,8 +810,9 @@ function F10(){
 function desenhar(){
   if (!R) { $('folhas').innerHTML = telaInicial(); ligarInicio(); return; }
   const S = [F1(), F2(), F3(),
-    FA(4, 'a4', 'img.analytics_media', 'radares vs. média do Brasileirão (Portal Comparativo)'),
-    FA(5, 'a5', 'img.analytics_titular', 'radar geral vs. titular do Botafogo'),
+    // PDF resumido (padrão desde 28/12): sem as folhas 4 e 5; ?full=1 traz as 4 de Analytics. Na tela aparecem sempre.
+    ...(PDF_RESUMIDO ? [] : [FA(4, 'a4', 'img.analytics_media', 'radares vs. média do Brasileirão (Portal Comparativo)'),
+    FA(5, 'a5', 'img.analytics_titular', 'radar geral vs. titular do Botafogo')]),
     FA(6, 'a6', 'img.analytics_tecfis', 'radares técnico e físico vs. titular'),
     FA(7, 'a7', 'img.analytics_elenco', 'tabela vs. elenco do Botafogo'),
     F8(), F9(), F10()];
@@ -2189,10 +2193,10 @@ $('bPdf').addEventListener('click', async () => {
     try { await salvarJa(); } catch (e) { if (aba) aba.close(); return; }   // o erro já está no canto ("ERRO ao salvar")
     if (!NO_MAC) {   // site online: a impressão do Chrome (Salvar como PDF), numa aba própria
       if (!aba) { alert('O Chrome bloqueou a aba do PDF.\n\nPermita pop-ups deste site (ícone no fim da barra de endereço) e clique em Gerar PDF de novo.'); return; }
-      aba.location.href = new URL(`?r=${encodeURIComponent(SLUG)}&pdf=1&imprimir=1`, location.href).href;
+      aba.location.href = new URL(`?r=${encodeURIComponent(SLUG)}&pdf=1&imprimir=1${$('selAnal').value ? '&full=1' : ''}`, location.href).href;
       $('estado').textContent = 'Na janela de impressão: Destino "Salvar como PDF".'; return;
     }
-    const r = await fetch(`api/relatorio/${SLUG}/pdf?nome=` + encodeURIComponent(nomePdf()));
+    const r = await fetch(`api/relatorio/${SLUG}/pdf?nome=` + encodeURIComponent(nomePdf()) + ($('selAnal').value ? '&full=1' : ''));
     if (!r.ok) { const j = await r.json().catch(() => ({})); alert('Não deu para gerar o PDF: ' + (j.erro || r.status)); return; }
     const nome = decodeURIComponent((r.headers.get('Content-Disposition') || '').match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i)?.[1] || 'relatorio.pdf');
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = nome; a.click();
@@ -2264,7 +2268,7 @@ function coletarTextos(doc){
 async function pptxNoNavegador(aviso){
   const fr = document.createElement('iframe');
   fr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1920px;height:1080px;border:0;visibility:hidden';
-  fr.src = new URL(`?r=${encodeURIComponent(SLUG)}&pdf=1`, location.href).href;
+  fr.src = new URL(`?r=${encodeURIComponent(SLUG)}&pdf=1&full=1`, location.href).href;
   document.body.appendChild(fr);
   try {
     await new Promise((ok, erro) => { fr.onload = ok; fr.onerror = () => erro(new Error('a folha não abriu')); });
